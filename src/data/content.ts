@@ -9,6 +9,11 @@ export type DestinationValue =
   | 'Singapore'
   | 'Malaysia'
   | 'Gujarat'
+  | 'Himachal Pradesh'
+  | 'Kashmir Valley'
+  | 'Kerala Backwaters'
+  | 'Royal Rajasthan'
+  | 'Goa Coast & Heritage'
   | 'Elsewhere in India';
 
 export interface HeroScene {
@@ -29,6 +34,24 @@ export interface DestinationItem {
   actionLabel: string;
   alt: string;
   layout: 'speciality' | 'secondary' | 'feature';
+}
+
+export interface IconicEscapeItem {
+  id: string;
+  duration: string;
+  title: string;
+  plannerValue: DestinationValue;
+  highlights: string;
+  category: DestinationCategory;
+  alt: string;
+}
+
+export interface ClientReviewItem {
+  id: string;
+  name: string;
+  origin: string;
+  trip: string;
+  quote: string;
 }
 
 export interface AgencyService {
@@ -53,6 +76,7 @@ export const NAV_ITEMS = [
   { id: 'destinations', label: 'Destinations', href: '#destinations' },
   { id: 'about', label: 'About', href: '#about' },
   { id: 'gallery', label: 'Gallery', href: '#gallery' },
+  { id: 'reviews', label: 'Reviews', href: '#reviews' },
   { id: 'faqs', label: 'FAQs', href: '#faqs' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ] as const;
@@ -96,7 +120,15 @@ export const DESTINATION_GROUPS: {
   },
   {
     label: 'Domestic',
-    options: ['Gujarat', 'Elsewhere in India'],
+    options: [
+      'Gujarat',
+      'Himachal Pradesh',
+      'Kashmir Valley',
+      'Kerala Backwaters',
+      'Royal Rajasthan',
+      'Goa Coast & Heritage',
+      'Elsewhere in India',
+    ],
   },
 ];
 
@@ -165,6 +197,90 @@ export const DESTINATIONS: DestinationItem[] = [
   },
 ];
 
+export const ICONIC_ESCAPES: IconicEscapeItem[] = [
+  {
+    id: 'himachal',
+    duration: '6 NIGHTS · 7 DAYS',
+    title: 'Himachal Pradesh',
+    plannerValue: 'Himachal Pradesh',
+    highlights: 'Shimla · Manali · Dharamshala · Solang Valley Snow & Pine Forests',
+    category: 'domestic',
+    alt: 'Tall pine forests and snow-dusted Himalayan peaks in Solang Valley, Himachal Pradesh',
+  },
+  {
+    id: 'kashmir',
+    duration: '5 NIGHTS · 6 DAYS',
+    title: 'Kashmir Valley',
+    plannerValue: 'Kashmir Valley',
+    highlights: 'Srinagar · Dal Lake Shikaras · Gulmarg Gondola · Pahalgam Meadows',
+    category: 'domestic',
+    alt: 'Traditional wooden shikara gliding across Dal Lake with mountains in Srinagar, Kashmir',
+  },
+  {
+    id: 'kerala',
+    duration: '5 NIGHTS · 6 DAYS',
+    title: 'Kerala Backwaters',
+    plannerValue: 'Kerala Backwaters',
+    highlights: 'Munnar Tea Hills · Thekkady Spice Wildlife · Alleppey Houseboats',
+    category: 'domestic',
+    alt: 'Traditional thatched houseboats moored along palm-lined backwaters in Alleppey, Kerala',
+  },
+  {
+    id: 'rajasthan',
+    duration: '6 NIGHTS · 7 DAYS',
+    title: 'Royal Rajasthan',
+    plannerValue: 'Royal Rajasthan',
+    highlights: 'Jaipur Pink City · Jodhpur Fortresses · Lake Pichola Udaipur',
+    category: 'domestic',
+    alt: 'Pink sandstone facade of Hawa Mahal in Jaipur, Rajasthan',
+  },
+  {
+    id: 'goa',
+    duration: '4 NIGHTS · 5 DAYS',
+    title: 'Goa Coast & Heritage',
+    plannerValue: 'Goa Coast & Heritage',
+    highlights: 'Portuguese Quarters · Private Catamaran · Sun-drenched Shores',
+    category: 'domestic',
+    alt: 'Colourful Portuguese-era street and heritage homes in Fontainhas, Goa',
+  },
+  {
+    id: 'thailand-escape',
+    duration: '7 NIGHTS · 8 DAYS',
+    title: 'Thailand Escape',
+    plannerValue: 'Thailand',
+    highlights: 'Bangkok Temples · Pattaya Floating Markets · Coral Island Cruises',
+    category: 'international',
+    alt: 'Wat Arun riverside temple complex in Bangkok, Thailand',
+  },
+];
+
+export const CLIENT_REVIEWS: ClientReviewItem[] = [
+  {
+    id: 'rev-1',
+    name: 'Rohan & Meera Patel',
+    origin: 'Ahmedabad',
+    trip: 'Krabi & Bangkok, Thailand',
+    quote:
+      'Vandan Holidays planned our Krabi and Bangkok holiday from Ahmedabad down to every boat transfer. Having their local Thailand line gave our family real peace of mind.',
+  },
+  {
+    id: 'rev-2',
+    name: 'Karan Shah',
+    origin: 'Surat',
+    trip: 'Hội An & Hạ Long Bay, Vietnam',
+    quote:
+      'Our Vietnam itinerary balanced Hanoi, Hạ Long Bay and evening lantern walks in Hội An without rushing. Everything matched what we discussed on the phone.',
+  },
+  {
+    id: 'rev-3',
+    name: 'Neha & Vivek Desai',
+    origin: 'Ahmedabad',
+    trip: 'Kashmir Valley & Kutch',
+    quote:
+      'We booked both our White Rann winter trip and a summer Kashmir Valley family holiday with Vandan. Clear guidance, honest suggestions and quick WhatsApp replies.',
+  },
+];
+
 export const ABOUT_CONTENT = {
   heading: 'Meet Vandan Holidays',
   body: 'We’re a travel team based in Ahmedabad, India. Thailand and Vietnam are our specialities. We also plan holidays in Dubai, Singapore, Malaysia and across India, including Gujarat.',
@@ -182,19 +298,19 @@ export const ABOUT_CONTENT = {
       id: 'regional-domestic',
       title: 'Regional & Indian holidays',
       description:
-        'Tailored trips to Dubai, Singapore and Malaysia, plus Gujarat and destinations across India.',
+        'Tailored trips to Dubai, Singapore and Malaysia, plus Gujarat, Himachal, Kashmir, Kerala, Rajasthan & Goa.',
     },
     {
       id: 'flexible-planning',
-      title: 'Flexible dates & group sizing',
+      title: 'Flexible dates & exact dates',
       description:
-        'Plan around a specific month up to 18 months ahead or keep your dates flexible.',
+        'Pick an exact departure date or choose a travel month up to 18 months ahead.',
     },
     {
       id: 'direct-support',
       title: 'Direct sales & Thailand line',
       description:
-        'Speak directly with our Indian sales lines, backed by a dedicated Thailand assistance line during your trip.',
+        'Speak directly with our Indian sales lines or WhatsApp, backed by a dedicated Thailand assistance line.',
     },
   ] as AgencyService[],
   stepsHeading: 'Plan your trip in 3 steps',
@@ -202,17 +318,17 @@ export const ABOUT_CONTENT = {
     {
       number: '01',
       title: 'Choose a place',
-      detail: 'Pick Thailand, Vietnam, Gujarat or another destination.',
+      detail: 'Pick Thailand, Vietnam, Gujarat or another destination across India.',
     },
     {
       number: '02',
       title: 'Share your dates',
-      detail: 'Select a travel month or keep your dates flexible.',
+      detail: 'Select a travel month and preferred date, or keep dates flexible.',
     },
     {
       number: '03',
       title: 'Talk through your trip',
-      detail: 'Speak with our Ahmedabad team using your prepared summary.',
+      detail: 'Send your prepared enquiry on WhatsApp or call our Ahmedabad team.',
     },
   ] as PlanningStep[],
 };
@@ -232,25 +348,25 @@ export const FAQS: FaqItem[] = [
     id: 'specialities',
     question: 'Which destinations do you specialise in?',
     answer:
-      'Thailand and Vietnam are our specialities. We also plan holidays in Dubai, Singapore, Malaysia.',
+      'Thailand and Vietnam are our specialities. We also plan holidays in Dubai, Singapore, Malaysia, and across India.',
   },
   {
     id: 'gujarat-india',
-    question: 'Can you help us plan a Gujarat holiday?',
+    question: 'Can you help us plan a Gujarat or domestic India holiday?',
     answer:
-      'Yes. Tell us where you’d like to start, how many days you have and what you’d like to see. You can also ask about other holidays in India.',
+      'Yes. Tell us where you’d like to start, how many days you have and what you’d like to see — from Gujarat and Rajasthan to Himachal, Kashmir, Kerala and Goa.',
   },
   {
     id: 'flexible-dates',
     question: 'What if our travel dates are flexible?',
     answer:
-      'Choose Flexible in the trip planner. Share a rough month if you have one.',
+      'Choose Flexible in the trip planner, or pick a specific month and optional preferred date if you already have one in mind.',
   },
   {
     id: 'enquiry-vs-booking',
     question: 'Does preparing an enquiry confirm a booking?',
     answer:
-      'No. It creates a trip summary for you. Speak to sales to check your itinerary, price and availability before booking.',
+      'No. It creates a trip summary for you to send on WhatsApp or discuss by phone. Speak to sales to check your itinerary, price and availability before booking.',
   },
   {
     id: 'which-number',

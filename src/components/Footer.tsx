@@ -1,12 +1,23 @@
 import { MessageCircle } from 'lucide-react';
 import vandanLogo from '../assets/vandan-holidays.webp';
 import { CONTACT_CONFIG } from '../config/contact';
-import { DESTINATIONS, NAV_ITEMS, type DestinationValue } from '../data/content';
+import { NAV_ITEMS, type DestinationValue } from '../data/content';
 import { buildWhatsAppUrl } from '../utils/planner';
 
 interface FooterProps {
   onSelectDestination: (dest: DestinationValue) => void;
 }
+
+const FOOTER_DESTINATIONS: DestinationValue[] = [
+  'Thailand',
+  'Vietnam',
+  'Gujarat',
+  'Himachal Pradesh',
+  'Kashmir Valley',
+  'Kerala Backwaters',
+  'Royal Rajasthan',
+  'Goa Coast & Heritage',
+];
 
 export function Footer({ onSelectDestination }: FooterProps) {
   const year = new Date().getFullYear();
@@ -39,14 +50,14 @@ export function Footer({ onSelectDestination }: FooterProps) {
           <div className="site-footer__destinations">
             <p className="site-footer__contact-label">Popular destinations</p>
             <div className="footer-dest-pills">
-              {DESTINATIONS.map((dest) => (
+              {FOOTER_DESTINATIONS.map((name) => (
                 <button
-                  key={dest.id}
+                  key={name}
                   type="button"
                   className="footer-dest-pill"
-                  onClick={() => onSelectDestination(dest.name)}
+                  onClick={() => onSelectDestination(name)}
                 >
-                  {dest.name}
+                  {name}
                 </button>
               ))}
             </div>

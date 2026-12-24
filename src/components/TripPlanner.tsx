@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Calendar, MapPin, Users } from 'lucide-react';
+import { ArrowRight, Calendar, CalendarDays, MapPin, Users } from 'lucide-react';
 import {
   DESTINATION_GROUPS,
   type DestinationValue,
 } from '../data/content';
-import { getIndianTimeMonths, type PlannerState } from '../utils/planner';
+import {
+  getIndianTimeMonths,
+  getTodayIndianIsoDate,
+  monthLabelFromIsoDate,
+  type PlannerState,
+} from '../utils/planner';
 
 interface TripPlannerProps {
   plannerState: PlannerState;
   onChangeDestination: (dest: DestinationValue) => void;
   onChangeMonth: (month: string) => void;
+  onChangeDate: (isoDate: string, syncedMonth?: string) => void;
   onChangeTravellers: (count: number) => void;
   onPrepareEnquiry: () => void;
   destinationSelectRef: React.RefObject<HTMLSelectElement | null>;
@@ -19,11 +25,13 @@ export function TripPlanner({
   plannerState,
   onChangeDestination,
   onChangeMonth,
+  onChangeDate,
   onChangeTravellers,
   onPrepareEnquiry,
   destinationSelectRef,
 }: TripPlannerProps) {
   const months = getIndianTimeMonths();
+  const minDate = getTodayIndianIsoDate();
   const [travellerInput, setTravellerInput] = useState(String(plannerState.travellers));
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -50,6 +58,15 @@ export function TripPlanner({
     const next = Math.max(1, plannerState.travellers + delta);
     onChangeTravellers(next);
     setTravellerInput(String(next));
+  };
+
+  const handleDateChange = (isoDate: string) => {
+    const derivedMonth = isoDate ? monthLabelFromIsoDate(isoDate) : null;
+    if (derivedMonth && months.includes(derivedMonth)) {
+      onChangeDate(isoDate, derivedMonth);
+    } else {
+      onChangeDate(isoDate);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -120,6 +137,25 @@ export function TripPlanner({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="planner-divider" aria-hidden="true" />
+
+            <div className="planner-field">
+              <label htmlFor="planner-date" className="planner-field__label">
+                <span className="planner-field__icon" aria-hidden="true">
+                  <CalendarDays size={14} strokeWidth={2.2} />
+                </span>
+                <span>Travel date (optional)</span>
+              </label>
+              <input
+                id="planner-date"
+                type="date"
+                min={minDate}
+                className="planner-field__date"
+                value={plannerState.travelDate}
+                onChange={(e) => handleDateChange(e.target.value)}
+              />
             </div>
 
             <div className="planner-divider" aria-hidden="true" />

@@ -18,6 +18,8 @@ import {
 import {
   buildWhatsAppUrl,
   getIndianTimeMonths,
+  getTodayIndianIsoDate,
+  monthLabelFromIsoDate,
   type PlannerState,
 } from '../utils/planner';
 
@@ -27,6 +29,7 @@ interface ContactProps {
   preparedText: string;
   onChangeDestination: (dest: DestinationValue) => void;
   onChangeMonth: (month: string) => void;
+  onChangeDate: (isoDate: string, syncedMonth?: string) => void;
   onChangeTravellers: (count: number) => void;
   onChangeTravellerName: (name: string) => void;
   onUpdatePreparedText: (text: string) => void;
@@ -40,6 +43,7 @@ export function Contact({
   preparedText,
   onChangeDestination,
   onChangeMonth,
+  onChangeDate,
   onChangeTravellers,
   onChangeTravellerName,
   onUpdatePreparedText,
@@ -49,6 +53,7 @@ export function Contact({
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'fallback'>('idle');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const months = getIndianTimeMonths();
+  const minDate = getTodayIndianIsoDate();
 
   useEffect(() => {
     setCopyStatus('idle');
@@ -65,6 +70,15 @@ export function Contact({
       setCopyStatus('fallback');
       textareaRef.current?.focus();
       textareaRef.current?.select();
+    }
+  };
+
+  const handleDateChange = (isoDate: string) => {
+    const derivedMonth = isoDate ? monthLabelFromIsoDate(isoDate) : null;
+    if (derivedMonth && months.includes(derivedMonth)) {
+      onChangeDate(isoDate, derivedMonth);
+    } else {
+      onChangeDate(isoDate);
     }
   };
 
@@ -255,6 +269,20 @@ export function Contact({
                 </div>
 
                 <div className="summary-field">
+                  <label htmlFor="enquiry-date" className="summary-field__label">
+                    Travel date (optional)
+                  </label>
+                  <input
+                    id="enquiry-date"
+                    type="date"
+                    min={minDate}
+                    className="summary-field__input"
+                    value={plannerState.travelDate}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                  />
+                </div>
+
+                <div className="summary-field summary-field--full">
                   <label htmlFor="enquiry-travellers" className="summary-field__label">
                     Travellers
                   </label>

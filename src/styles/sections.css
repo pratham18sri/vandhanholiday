@@ -773,7 +773,7 @@
 
 .planner-panel {
   position: relative;
-  max-width: 1040px;
+  max-width: 1180px;
   margin-inline: auto;
   padding: 20px 22px;
   background-color: var(--bg-page);
@@ -869,22 +869,24 @@
   color: var(--accent-primary);
 }
 
-.planner-field__select {
+.planner-field__select,
+.planner-field__date {
   width: 100%;
   min-height: 44px;
-  padding: 6px 28px 6px 0;
+  padding: 6px 10px 6px 0;
   border: 0;
   border-bottom: 1px solid var(--border-fine);
   border-radius: 4px;
   background-color: transparent;
   color: var(--ink-navy);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.98rem;
   cursor: pointer;
 }
 
 @media (min-width: 960px) {
-  .planner-field__select {
+  .planner-field__select,
+  .planner-field__date {
     border-bottom: 0;
     min-height: 40px;
   }
@@ -1242,6 +1244,150 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 22px;
+}
+
+/* ==========================================================================
+   Iconic Escapes Grid (Screenshot Showcase)
+   ========================================================================== */
+.escapes-block {
+  margin-top: clamp(48px, 6vw, 80px);
+  padding: clamp(32px, 4.5vw, 56px) clamp(16px, 2.5vw, 32px);
+  background-color: var(--bg-sky);
+  border: 1px solid var(--border-fine);
+  border-radius: clamp(20px, 2.2vw, 26px);
+}
+
+.escapes-header {
+  text-align: center;
+  max-width: 660px;
+  margin-inline: auto;
+  margin-bottom: clamp(28px, 3.8vw, 44px);
+}
+
+.escapes-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  margin-bottom: 8px;
+}
+
+.escapes-title {
+  font-size: clamp(2.1rem, 3.4vw, 3.1rem);
+  line-height: 1.02;
+  margin-bottom: 12px;
+}
+
+.escapes-subtitle {
+  color: var(--ink-muted);
+  font-size: 1rem;
+}
+
+.escapes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 680px) {
+  .escapes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .escapes-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+}
+
+.escape-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-photo);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background-color: var(--ink-navy);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+.escape-card__media {
+  position: absolute;
+  inset: 0;
+}
+
+.escape-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 450ms var(--ease-editorial);
+}
+
+.escape-card:hover .escape-card__media img,
+.escape-card:focus-visible .escape-card__media img {
+  transform: scale(1.035);
+}
+
+.escape-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 45, 85, 0.06) 25%,
+    rgba(8, 45, 85, 0.52) 60%,
+    rgba(8, 45, 85, 0.88) 100%
+  );
+}
+
+.escape-card__overlay {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  color: var(--ink-white);
+}
+
+.escape-card__duration {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bg-selected);
+  margin-bottom: 4px;
+}
+
+.escape-card__title {
+  font-size: clamp(1.5rem, 2vw, 1.85rem);
+  color: var(--ink-white);
+  line-height: 1.05;
+  margin-bottom: 6px;
+}
+
+.escape-card__highlights {
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escape-card__media img {
+    transition: none;
+  }
+
+  .escape-card:hover .escape-card__media img,
+  .escape-card:focus-visible .escape-card__media img {
+    transform: none;
+  }
 }
 
 /* ==========================================================================
@@ -1731,6 +1877,90 @@
 }
 
 /* ==========================================================================
+   Client Reviews · #reviews
+   ========================================================================== */
+.reviews-section {
+  padding-block: var(--section-space);
+  background-color: var(--bg-page);
+  border-top: 1px solid var(--border-fine);
+}
+
+.reviews-header {
+  text-align: center;
+  max-width: 660px;
+  margin-inline: auto;
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+
+.reviews-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  margin-bottom: 8px;
+}
+
+.reviews-lead {
+  margin-top: 10px;
+  color: var(--ink-muted);
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 860px) {
+  .reviews-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 26px 24px;
+  background-color: var(--bg-sky);
+  border: 1px solid var(--border-fine);
+  border-radius: 18px;
+}
+
+.review-card__stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-primary);
+}
+
+.review-card__quote {
+  margin: 0;
+  color: var(--ink-navy);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.review-card__footer {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-fine);
+}
+
+.review-card__name {
+  font-weight: 600;
+  color: var(--ink-navy);
+}
+
+.review-card__meta {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
    F. FAQs · #faqs
    ========================================================================== */
 .faqs-section {
@@ -1888,6 +2118,10 @@
 @media (min-width: 600px) {
   .summary-form-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .summary-field--full {
+    grid-column: span 2;
   }
 }
 

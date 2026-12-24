@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
   DESTINATIONS,
+  ICONIC_ESCAPES,
   type DestinationFilter,
   type DestinationValue,
 } from '../data/content';
@@ -11,6 +12,11 @@ import destDubai from '../assets/photos/dest-dubai.webp';
 import destSingapore from '../assets/photos/dest-singapore.webp';
 import destMalaysia from '../assets/photos/dest-malaysia.webp';
 import destGujarat from '../assets/photos/dest-gujarat.webp';
+import domHimachal from '../assets/photos/dom-himachal.webp';
+import domKashmir from '../assets/photos/dom-kashmir.webp';
+import domKerala from '../assets/photos/dom-kerala.webp';
+import domRajasthan from '../assets/photos/dom-rajasthan.webp';
+import domGoa from '../assets/photos/dom-goa.webp';
 
 const DEST_IMAGES: Record<string, { src: string; width: number; height: number }> = {
   thailand: { src: destThailand, width: 1200, height: 850 },
@@ -19,6 +25,12 @@ const DEST_IMAGES: Record<string, { src: string; width: number; height: number }
   singapore: { src: destSingapore, width: 960, height: 768 },
   malaysia: { src: destMalaysia, width: 960, height: 768 },
   gujarat: { src: destGujarat, width: 1200, height: 900 },
+  himachal: { src: domHimachal, width: 960, height: 768 },
+  kashmir: { src: domKashmir, width: 960, height: 768 },
+  kerala: { src: domKerala, width: 960, height: 768 },
+  rajasthan: { src: domRajasthan, width: 960, height: 768 },
+  goa: { src: domGoa, width: 960, height: 768 },
+  'thailand-escape': { src: destThailand, width: 1200, height: 850 },
 };
 
 interface DestinationsProps {
@@ -65,9 +77,15 @@ export function Destinations({ onSelectDestination }: DestinationsProps) {
     return item.category === filter;
   });
 
+  const visibleEscapes = ICONIC_ESCAPES.filter((item) => {
+    if (filter === 'all') return true;
+    return item.category === filter;
+  });
+
   const specialities = visibleDestinations.filter((d) => d.layout === 'speciality');
   const secondaries = visibleDestinations.filter((d) => d.layout === 'secondary');
   const gujaratFeature = visibleDestinations.find((d) => d.layout === 'feature');
+  const totalCount = visibleDestinations.length + visibleEscapes.length;
 
   return (
     <section
@@ -86,8 +104,8 @@ export function Destinations({ onSelectDestination }: DestinationsProps) {
               Where would you like <span className="heading-accent">to go?</span>
             </h2>
             <p className="destinations-count" aria-live="polite">
-              Showing {visibleDestinations.length}{' '}
-              {visibleDestinations.length === 1 ? 'destination' : 'destinations'}
+              Showing {totalCount}{' '}
+              {totalCount === 1 ? 'destination' : 'destinations'}
             </p>
           </div>
 
@@ -245,6 +263,54 @@ export function Destinations({ onSelectDestination }: DestinationsProps) {
               </div>
             </div>
           </article>
+        )}
+
+        {/* Iconic Destinations — Find Your Kind of Escape */}
+        {visibleEscapes.length > 0 && (
+          <div className="escapes-block">
+            <div className="escapes-header">
+              <p className="escapes-eyebrow">ICONIC DESTINATIONS</p>
+              <h3 className="display-heading escapes-title">
+                Find Your Kind <span className="heading-accent">of Escape</span>
+              </h3>
+              <p className="escapes-subtitle">
+                From majestic high-altitude Himalayan valleys to palm-fringed tropical backwaters and timeless royal fortresses.
+              </p>
+            </div>
+
+            <div className="escapes-grid">
+              {visibleEscapes.map((item) => {
+                const media = DEST_IMAGES[item.id];
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="escape-card interactive-card"
+                    onClick={() => onSelectDestination(item.plannerValue)}
+                    aria-label={`Plan ${item.title} (${item.duration})`}
+                  >
+                    <div className="escape-card__media">
+                      <img
+                        src={media.src}
+                        alt={item.alt}
+                        width={media.width}
+                        height={media.height}
+                        loading="lazy"
+                      />
+                      <div className="escape-card__scrim" aria-hidden="true" />
+                    </div>
+                    <div className="escape-card__overlay">
+                      <p className="escape-card__duration">{item.duration}</p>
+                      <h4 className="display-heading escape-card__title">
+                        {item.title}
+                      </h4>
+                      <p className="escape-card__highlights">{item.highlights}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         )}
       </div>
     </section>

@@ -7,19 +7,21 @@ import { Destinations } from './components/Destinations';
 import { About } from './components/About';
 import { Gallery } from './components/Gallery';
 import { JourneyCollage } from './components/JourneyCollage';
+import { ClientReviews } from './components/ClientReviews';
 import { Faqs } from './components/Faqs';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import type { DestinationValue } from './data/content';
 import { buildEnquirySummary, type PlannerState } from './utils/planner';
 
-const SECTION_IDS = ['destinations', 'about', 'gallery', 'faqs', 'contact'];
+const SECTION_IDS = ['destinations', 'about', 'gallery', 'reviews', 'faqs', 'contact'];
 
 export function App() {
   const [activeSection, setActiveSection] = useState<string>('');
   const [plannerState, setPlannerState] = useState<PlannerState>({
     destination: 'Help me choose',
     travelMonth: 'Flexible',
+    travelDate: '',
     travellers: 2,
     travellerName: '',
   });
@@ -28,6 +30,7 @@ export function App() {
     buildEnquirySummary({
       destination: 'Help me choose',
       travelMonth: 'Flexible',
+      travelDate: '',
       travellers: 2,
       travellerName: '',
     })
@@ -83,6 +86,22 @@ export function App() {
       }
       return next;
     });
+  };
+
+  const handleMonthChange = (travelMonth: string) => {
+    if (travelMonth === 'Flexible') {
+      updatePlannerState({ travelMonth, travelDate: '' });
+    } else {
+      updatePlannerState({ travelMonth });
+    }
+  };
+
+  const handleDateChange = (travelDate: string, syncedMonth?: string) => {
+    if (syncedMonth) {
+      updatePlannerState({ travelDate, travelMonth: syncedMonth });
+    } else {
+      updatePlannerState({ travelDate });
+    }
   };
 
   const scrollToPlannerAndFocus = () => {
@@ -145,7 +164,8 @@ export function App() {
         <TripPlanner
           plannerState={plannerState}
           onChangeDestination={(destination) => updatePlannerState({ destination })}
-          onChangeMonth={(travelMonth) => updatePlannerState({ travelMonth })}
+          onChangeMonth={handleMonthChange}
+          onChangeDate={handleDateChange}
           onChangeTravellers={(travellers) => updatePlannerState({ travellers })}
           onPrepareEnquiry={handlePrepareEnquiry}
           destinationSelectRef={destinationSelectRef}
@@ -161,6 +181,8 @@ export function App() {
 
         <JourneyCollage onPlanClick={scrollToPlannerAndFocus} />
 
+        <ClientReviews />
+
         <Faqs />
 
         <Contact
@@ -168,7 +190,8 @@ export function App() {
           isEnquiryPrepared={isEnquiryPrepared}
           preparedText={preparedText}
           onChangeDestination={(destination) => updatePlannerState({ destination })}
-          onChangeMonth={(travelMonth) => updatePlannerState({ travelMonth })}
+          onChangeMonth={handleMonthChange}
+          onChangeDate={handleDateChange}
           onChangeTravellers={(travellers) => updatePlannerState({ travellers })}
           onChangeTravellerName={(travellerName) =>
             updatePlannerState({ travellerName })

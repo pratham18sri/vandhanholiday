@@ -3,6 +3,7 @@ import type { DestinationValue } from '../data/content';
 export interface PlannerState {
   destination: DestinationValue;
   travelMonth: string;
+  travelDate: string;
   travellers: number;
   travellerName?: string;
 }
@@ -21,6 +22,23 @@ const IST_MONTH_NAMES = [
   'November',
   'December',
 ];
+
+/**
+ * Returns today's YYYY-MM-DD string in Indian Standard Time (Asia/Kolkata).
+ */
+export function getTodayIndianIsoDate(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const y = parts.find((p) => p.type === 'year')?.value ?? String(now.getFullYear());
+  const m = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const d = parts.find((p) => p.type === 'day')?.value ?? '01';
+  return `${y}-${m}-${d}`;
+}
 
 /**
  * Returns the current month plus the next 17 months (18 options total)
@@ -50,6 +68,31 @@ export function getIndianTimeMonths(now: Date = new Date()): string[] {
 }
 
 /**
+ * Converts a YYYY-MM-DD date string into "Month YYYY" (e.g. "January 2027").
+ */
+export function monthLabelFromIsoDate(isoDate: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const monthIdx = Number(match[2]) - 1;
+  if (monthIdx < 0 || monthIdx > 11) return null;
+  return `${IST_MONTH_NAMES[monthIdx]} ${year}`;
+}
+
+/**
+ * Formats a YYYY-MM-DD date string as "15 January 2027".
+ */
+export function formatIndianDateDisplay(isoDate: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const monthIdx = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  if (monthIdx < 0 || monthIdx > 11 || day < 1 || day > 31) return null;
+  return `${day} ${IST_MONTH_NAMES[monthIdx]} ${year}`;
+}
+
+/**
  * Formats a natural, readable trip enquiry summary from the shared planner state.
  */
 export function buildEnquirySummary(state: PlannerState): string {
@@ -65,13 +108,20 @@ export function buildEnquirySummary(state: PlannerState): string {
     destinationPhrase = `a holiday in ${state.destination}`;
   }
 
-  const timingPhrase =
-    state.travelMonth === 'Flexible'
-      ? 'with flexible travel dates'
-      : `in ${state.travelMonth}`;
+  const formattedDate = state.travelDate ? formatIndianDateDisplay(state.travelDate) : null;
+  let timingPhrase: string;
+  if (formattedDate) {
+    timingPhrase = `starting ${formattedDate}`;
+  } else if (state.travelMonth === 'Flexible') {
+    timingPhrase = 'with flexible travel dates';
+  } else {
+    timingPhrase = `in ${state.travelMonth}`;
+  }
 
   const cleanName = state.travellerName?.trim();
-  const intro = cleanName ? `Hello Vandan Holidays, I’m ${cleanName} and I’d like` : 'Hello Vandan Holidays, I’d like';
+  const intro = cleanName
+    ? `Hello Vandan Holidays, I’m ${cleanName} and I’d like`
+    : 'Hello Vandan Holidays, I’d like';
 
   return `${intro} to plan ${destinationPhrase} for ${travellerPhrase} ${timingPhrase}. Could you share an itinerary and quotation?`;
 }
