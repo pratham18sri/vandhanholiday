@@ -3,7 +3,7 @@ import { FAQS } from '../data/content';
 
 export function Faqs() {
   return (
-    <section id="faqs" className="faqs-section" aria-labelledby="faqs-heading">
+    <section id="faqs" className="faqs-section scroll-stage" aria-labelledby="faqs-heading">
       <div className="container faqs-container faqs-container--centered">
         <div className="faqs-header faqs-header--centered">
           <h2 id="faqs-heading" className="display-heading section-heading">

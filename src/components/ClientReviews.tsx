@@ -5,7 +5,7 @@ export function ClientReviews() {
   return (
     <section
       id="reviews"
-      className="reviews-section"
+      className="reviews-section scroll-stage"
       aria-labelledby="reviews-heading"
     >
       <div className="container">

@@ -5,9 +5,10 @@ interface HighlightsStripProps {
 }
 
 const HIGHLIGHTS: { label: string; dest: DestinationValue }[] = [
+  { label: 'Pattaya · Bangkok', dest: 'Thailand' },
   { label: 'Krabi & Phuket, Thailand', dest: 'Thailand' },
   { label: 'Hội An & Hạ Long Bay, Vietnam', dest: 'Vietnam' },
-  { label: 'Bangkok River & Markets', dest: 'Thailand' },
+  { label: 'LK Miracle Suite, Pattaya', dest: 'Thailand' },
   { label: 'Dubai Creek & Skyline', dest: 'Dubai' },
   { label: 'Supertrees, Singapore', dest: 'Singapore' },
   { label: 'Kuala Lumpur & Langkawi', dest: 'Malaysia' },

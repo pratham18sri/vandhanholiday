@@ -1,20 +1,32 @@
-import { CalendarDays, Compass, Globe2, PhoneCall } from 'lucide-react';
+import {
+  ArrowRight,
+  BadgePercent,
+  Bus,
+  Compass,
+  Plane,
+  Sparkles,
+} from 'lucide-react';
 import { ABOUT_CONTENT } from '../data/content';
 import aboutMain from '../assets/photos/about-main.webp';
 import aboutDetail from '../assets/photos/about-detail.webp';
+import sightPattaya from '../assets/photos/sight-pattaya.webp';
+
+interface AboutProps {
+  onEnquireHotel: (hotelNote: string) => void;
+}
 
 const SERVICE_ICONS = {
-  specialities: Compass,
-  'regional-domestic': Globe2,
-  'flexible-planning': CalendarDays,
-  'direct-support': PhoneCall,
+  hotels: BadgePercent,
+  transport: Bus,
+  sightseeings: Compass,
+  'flights-custom': Plane,
 } as const;
 
-export function About() {
+export function About({ onEnquireHotel }: AboutProps) {
   return (
     <section
       id="about"
-      className="about-section"
+      className="about-section scroll-stage"
       aria-labelledby="about-heading"
     >
       <div className="container">
@@ -69,6 +81,53 @@ export function About() {
           </div>
         </div>
 
+        {/* LK Miracle Suite, Pattaya — Featured Contracted Hotel Spotlight */}
+        <article className="hotel-spotlight interactive-card">
+          <div className="media-frame hotel-spotlight__media">
+            <img
+              src={sightPattaya}
+              alt={ABOUT_CONTENT.featuredHotel.imageAlt}
+              width={720}
+              height={600}
+              loading="lazy"
+            />
+          </div>
+          <div className="hotel-spotlight__content">
+            <p className="hotel-spotlight__badge">
+              <Sparkles size={14} strokeWidth={2.2} aria-hidden="true" />
+              <span>{ABOUT_CONTENT.featuredHotel.badge}</span>
+            </p>
+            <h3 className="display-heading hotel-spotlight__title">
+              {ABOUT_CONTENT.featuredHotel.name}
+            </h3>
+            <p className="hotel-spotlight__summary">
+              {ABOUT_CONTENT.featuredHotel.summary}
+            </p>
+            <div className="hotel-spotlight__tags">
+              <span className="hotel-tag">Contracted Hotel Rates</span>
+              <span className="hotel-tag">Own Transportation</span>
+              <span className="hotel-tag">Flight Tickets</span>
+              <span className="hotel-tag">100% Customised Tours</span>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onEnquireHotel(
+                  'LK Miracle Suite (Pattaya) with contracted rates, transport & custom sightseeings'
+                )
+              }
+              className="btn-primary interactive-action"
+            >
+              <span>{ABOUT_CONTENT.featuredHotel.ctaLabel}</span>
+              <span className="btn-icon-badge btn-icon-badge--light" aria-hidden="true">
+                <span className="action-arrow">
+                  <ArrowRight size={15} strokeWidth={2.3} />
+                </span>
+              </span>
+            </button>
+          </div>
+        </article>
+
         <div className="about-steps-wrap">
           <div className="about-steps-header about-steps-header--centered">
             <h3 className="display-heading about-steps-heading">
@@ -76,7 +135,6 @@ export function About() {
             </h3>
           </div>
 
-          {/* Echoed aircraft curve from the logo */}
           <svg
             className="about-steps-arc"
             viewBox="0 0 1160 88"

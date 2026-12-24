@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   Edit3,
+  Instagram,
   Mail,
   MessageCircle,
   Phone,
@@ -173,6 +174,19 @@ export function Contact({
                 </a>
               </div>
             )}
+
+            <div className="contact-block">
+              <p className="contact-block__eyebrow">Instagram</p>
+              <a
+                href={CONTACT_CONFIG.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sales-list__link interactive-action"
+              >
+                <Instagram size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{CONTACT_CONFIG.instagram.handle}</span>
+              </a>
+            </div>
 
             <div className="emergency-box" role="region" aria-label="Thailand traveller assistance">
               <div className="emergency-box__header">

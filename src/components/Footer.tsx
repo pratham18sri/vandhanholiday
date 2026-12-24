@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react';
+import { Instagram, Mail, MessageCircle } from 'lucide-react';
 import vandanLogo from '../assets/vandan-holidays.webp';
 import { CONTACT_CONFIG } from '../config/contact';
 import { NAV_ITEMS, type DestinationValue } from '../data/content';
@@ -83,6 +83,15 @@ export function Footer({ onSelectDestination }: FooterProps) {
                 {phone.display}
               </a>
             ))}
+            {CONTACT_CONFIG.verifiedSalesEmail && (
+              <a
+                href={`mailto:${CONTACT_CONFIG.verifiedSalesEmail}`}
+                className="site-footer__whatsapp"
+              >
+                <Mail size={16} strokeWidth={2.1} aria-hidden="true" />
+                <span>{CONTACT_CONFIG.verifiedSalesEmail}</span>
+              </a>
+            )}
             {CONTACT_CONFIG.whatsapp.enabled && (
               <a
                 href={buildWhatsAppUrl(
@@ -97,6 +106,15 @@ export function Footer({ onSelectDestination }: FooterProps) {
                 <span>WhatsApp enquiries</span>
               </a>
             )}
+            <a
+              href={CONTACT_CONFIG.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="site-footer__whatsapp"
+            >
+              <Instagram size={16} strokeWidth={2.1} aria-hidden="true" />
+              <span>{CONTACT_CONFIG.instagram.handle}</span>
+            </a>
           </div>
         </div>
 

@@ -78,6 +78,31 @@ export function App() {
     };
   }, []);
 
+  // Scroll-driven section entrance transitions (Yonderfield inspired)
+  useEffect(() => {
+    const stages = Array.from(document.querySelectorAll('.scroll-stage'));
+    if (stages.length === 0) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stages.forEach((el) => el.classList.add('is-inview'));
+      return;
+    }
+
+    const stageObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-inview');
+            stageObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.04 }
+    );
+
+    stages.forEach((el) => stageObserver.observe(el));
+    return () => stageObserver.disconnect();
+  }, []);
+
   const updatePlannerState = (patch: Partial<PlannerState>) => {
     setPlannerState((prev) => {
       const next = { ...prev, ...patch };
@@ -121,16 +146,7 @@ export function App() {
     );
   };
 
-  const handleSelectDestinationFromPage = (destination: DestinationValue) => {
-    updatePlannerState({ destination });
-    scrollToPlannerAndFocus();
-  };
-
-  const handlePrepareEnquiry = () => {
-    setPreparedText(buildEnquirySummary(plannerState));
-    setHasManuallyEditedSummary(false);
-    setIsEnquiryPrepared(true);
-
+  const scrollToContactAndFocus = () => {
     const contactEl = document.getElementById('contact');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (contactEl) {
@@ -145,6 +161,44 @@ export function App() {
       },
       reduced ? 10 : 360
     );
+  };
+
+  const handleSelectDestinationFromPage = (destination: DestinationValue) => {
+    updatePlannerState({ destination });
+    scrollToPlannerAndFocus();
+  };
+
+  const handlePrepareEnquiry = () => {
+    setPreparedText(buildEnquirySummary(plannerState));
+    setHasManuallyEditedSummary(false);
+    setIsEnquiryPrepared(true);
+    scrollToContactAndFocus();
+  };
+
+  const handleEnquireHotel = (hotelNote: string) => {
+    const nextState: PlannerState = { ...plannerState, destination: 'Thailand' };
+    setPlannerState(nextState);
+    setPreparedText(
+      `${buildEnquirySummary(nextState)} Please include special contracted rates for ${hotelNote}.`
+    );
+    setHasManuallyEditedSummary(true);
+    setIsEnquiryPrepared(true);
+    scrollToContactAndFocus();
+  };
+
+  const handleSelectSightseeing = (
+    destination: DestinationValue,
+    attractionTitle: string
+  ) => {
+    const nextState: PlannerState = { ...plannerState, destination };
+    setPlannerState(nextState);
+    const base = buildEnquirySummary(nextState);
+    setPreparedText(
+      `${base} Please include sightseeing: ${attractionTitle}.`
+    );
+    setHasManuallyEditedSummary(true);
+    setIsEnquiryPrepared(true);
+    scrollToContactAndFocus();
   };
 
   return (
@@ -175,9 +229,12 @@ export function App() {
 
         <Destinations onSelectDestination={handleSelectDestinationFromPage} />
 
-        <About />
+        <About onEnquireHotel={handleEnquireHotel} />
 
-        <Gallery onPlanGujarat={handleSelectDestinationFromPage} />
+        <Gallery
+          onPlanGujarat={handleSelectDestinationFromPage}
+          onSelectSightseeing={handleSelectSightseeing}
+        />
 
         <JourneyCollage onPlanClick={scrollToPlannerAndFocus} />
 

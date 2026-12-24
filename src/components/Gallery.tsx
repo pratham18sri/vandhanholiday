@@ -1,18 +1,78 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { GALLERY_CONTENT, type DestinationValue } from '../data/content';
+import { ArrowRight, Plus } from 'lucide-react';
+import {
+  GALLERY_CONTENT,
+  SIGHTSEEING_GALLERY,
+  SIGHTSEEING_REGIONS,
+  type DestinationValue,
+  type SightseeingRegion,
+} from '../data/content';
 import galleryRann from '../assets/photos/gallery-rann.webp';
 import galleryTextiles from '../assets/photos/gallery-textiles.webp';
 import galleryDwarka from '../assets/photos/gallery-dwarka.webp';
+import destThailand from '../assets/photos/dest-thailand.webp';
+import destVietnam from '../assets/photos/dest-vietnam.webp';
+import heroKrabi from '../assets/photos/hero-krabi.webp';
+import heroHoian from '../assets/photos/hero-hoian.webp';
+import sightSanctuary from '../assets/photos/sight-sanctuary.webp';
+import sightNongnooch from '../assets/photos/sight-nongnooch.webp';
+import sightFloating from '../assets/photos/sight-floating.webp';
+import sightKohlarn from '../assets/photos/sight-kohlarn.webp';
+import sightPattaya from '../assets/photos/sight-pattaya.webp';
+import sightMahanakhon from '../assets/photos/sight-mahanakhon.webp';
+import sightMarble from '../assets/photos/sight-marble.webp';
+import sightChaophraya from '../assets/photos/sight-chaophraya.webp';
+import sightJamesbond from '../assets/photos/sight-jamesbond.webp';
+import sightEmerald from '../assets/photos/sight-emerald.webp';
+import sightGoldenbridge from '../assets/photos/sight-goldenbridge.webp';
+import sightTrainstreet from '../assets/photos/sight-trainstreet.webp';
+
+const SIGHT_PHOTO_MAP: Record<string, string> = {
+  sanctuary: sightSanctuary,
+  nongnooch: sightNongnooch,
+  floating: sightFloating,
+  kohlarn: sightKohlarn,
+  pattaya: sightPattaya,
+  mahanakhon: sightMahanakhon,
+  marble: sightMarble,
+  chaophraya: sightChaophraya,
+  jamesbond: sightJamesbond,
+  emerald: sightEmerald,
+  watarun: destThailand,
+  krabi: heroKrabi,
+  goldenbridge: sightGoldenbridge,
+  halong: destVietnam,
+  hoian: heroHoian,
+  trainstreet: sightTrainstreet,
+};
+
+const CLOTHESLINE_HIGHLIGHTS = [
+  'pat-sanctuary',
+  'pat-coral',
+  'pat-nongnooch-full',
+  'pat-floating',
+  'bkk-mahanakhon',
+  'bkk-cruise',
+  'bkk-city',
+  'hkt-jamesbond',
+  'kbv-emerald',
+  'vn-goldenbridge',
+  'vn-halong',
+  'vn-trainstreet',
+]
+  .map((id) => SIGHTSEEING_GALLERY.find((item) => item.id === id))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
 interface GalleryProps {
   onPlanGujarat: (dest: DestinationValue) => void;
+  onSelectSightseeing: (dest: DestinationValue, attractionTitle: string) => void;
 }
 
-export function Gallery({ onPlanGujarat }: GalleryProps) {
+export function Gallery({ onPlanGujarat, onSelectSightseeing }: GalleryProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const [isStaticLayout, setIsStaticLayout] = useState(false);
+  const [activeRegion, setActiveRegion] = useState<SightseeingRegion>('all');
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -41,7 +101,6 @@ export function Gallery({ onPlanGujarat }: GalleryProps) {
       const vh = window.innerHeight || 900;
       const center = rect.top + rect.height / 2;
 
-      // Expand as the stage centre travels from 85% down to 48% of viewport height
       const startY = vh * 0.85;
       const endY = vh * 0.48;
       const raw = (startY - center) / Math.max(1, startY - endY);
@@ -72,10 +131,14 @@ export function Gallery({ onPlanGujarat }: GalleryProps) {
   const sideShift = isStaticLayout ? 0 : progress * 44;
   const sideOpacity = isStaticLayout ? 1 : Math.max(0.18, 1 - progress * 0.82);
 
+  const visibleSightseeings = SIGHTSEEING_GALLERY.filter((item) =>
+    activeRegion === 'all' ? true : item.region === activeRegion
+  );
+
   return (
     <section
       id="gallery"
-      className="gallery-section"
+      className="gallery-section scroll-stage"
       aria-labelledby="gallery-heading"
     >
       <div className="container">
@@ -162,6 +225,115 @@ export function Gallery({ onPlanGujarat }: GalleryProps) {
               <ArrowRight size={17} strokeWidth={2.1} />
             </span>
           </button>
+        </div>
+
+        {/* Yonderfield-inspired Clothesline Polaroid Sightseeing Gallery */}
+        <div className="polaroid-showcase">
+          <div className="polaroid-showcase__header">
+            <p className="escapes-eyebrow">COLLECT MOMENTS · THAILAND &amp; VIETNAM</p>
+            <h3 className="display-heading polaroid-showcase__title">
+              Sightseeings, Shows <span className="heading-accent">&amp; Islands</span>
+            </h3>
+            <p className="polaroid-showcase__lead">
+              Best sightseeing rates across Pattaya, Bangkok, Phuket, Krabi and Vietnam — pick any experience below to add it to your custom enquiry.
+            </p>
+          </div>
+
+          {/* Continuous Polaroid clothesline strip */}
+          <div className="clothesline-viewport" aria-label="Featured sightseeing gallery strip">
+            <div className="clothesline-wire" aria-hidden="true" />
+            <div className="clothesline-track">
+              {[...CLOTHESLINE_HIGHLIGHTS, ...CLOTHESLINE_HIGHLIGHTS].map((item, idx) => (
+                <button
+                  key={`${item.id}-${idx}`}
+                  type="button"
+                  onClick={() => onSelectSightseeing(item.plannerValue, item.title)}
+                  className={`polaroid-hang ${
+                    idx % 2 === 0 ? 'polaroid-hang--tilt-left' : 'polaroid-hang--tilt-right'
+                  }`}
+                >
+                  <span className="polaroid-clip" aria-hidden="true" />
+                  <span className="polaroid-hang__img">
+                    <img
+                      src={SIGHT_PHOTO_MAP[item.photoKey]}
+                      alt={`${item.title} in ${item.regionLabel}`}
+                      width={720}
+                      height={600}
+                      loading="eager"
+                    />
+                  </span>
+                  <span className="polaroid-hang__caption">
+                    <span className="polaroid-hang__city">{item.regionLabel}</span>
+                    <span className="polaroid-hang__name">{item.title}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Filterable Polaroid Gallery by City */}
+          <div className="sight-filter-bar">
+            <div
+              className="filter-group sight-filter-group"
+              role="group"
+              aria-label="Filter sightseeings by city"
+            >
+              {SIGHTSEEING_REGIONS.map((reg) => {
+                const isSelected = activeRegion === reg.id;
+                return (
+                  <button
+                    key={reg.id}
+                    type="button"
+                    className={`filter-btn${isSelected ? ' is-selected' : ''}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setActiveRegion(reg.id)}
+                  >
+                    {reg.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="destinations-count" aria-live="polite">
+              Showing {visibleSightseeings.length} experiences
+            </p>
+          </div>
+
+          <div className="sight-grid">
+            {visibleSightseeings.map((item, idx) => (
+              <article
+                key={item.id}
+                className={`sight-polaroid interactive-card ${
+                  idx % 3 === 0
+                    ? 'sight-polaroid--tilt-a'
+                    : idx % 3 === 1
+                    ? 'sight-polaroid--tilt-b'
+                    : 'sight-polaroid--tilt-c'
+                }`}
+              >
+                <div className="sight-polaroid__img-wrap">
+                  <img
+                    src={SIGHT_PHOTO_MAP[item.photoKey]}
+                    alt={`${item.title} (${item.regionLabel})`}
+                    width={720}
+                    height={600}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="sight-polaroid__body">
+                  <span className="sight-polaroid__region">{item.regionLabel}</span>
+                  <h4 className="sight-polaroid__title">{item.title}</h4>
+                  <button
+                    type="button"
+                    className="sight-polaroid__cta"
+                    onClick={() => onSelectSightseeing(item.plannerValue, item.title)}
+                  >
+                    <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
+                    <span>Add to enquiry</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

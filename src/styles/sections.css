@@ -78,6 +78,28 @@
   color: var(--accent-primary);
 }
 
+/* Yonderfield-inspired scroll stage entrance */
+.scroll-stage {
+  opacity: 0;
+  transform: translateY(22px) scale(0.99);
+  transition:
+    opacity 620ms var(--ease-editorial),
+    transform 620ms var(--ease-editorial);
+}
+
+.scroll-stage.is-inview {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-stage {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ==========================================================================
    A. Header
    ========================================================================== */
@@ -401,17 +423,30 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: end;
-  padding: 36px 22px 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 18px 46px;
 }
 
 @media (min-width: 768px) {
   .hero-inner {
+    padding: clamp(32px, 3.6vw, 48px) clamp(24px, 3.6vw, 48px) 66px;
+  }
+}
+
+.hero-top-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .hero-top-row {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
-    align-items: stretch;
-    padding: clamp(42px, 5vw, 64px) clamp(32px, 4.5vw, 60px) 84px;
+    gap: 28px;
   }
 }
 
@@ -517,59 +552,247 @@
   outline-color: var(--ink-white);
 }
 
-/* Mobile inline scene preview */
-.hero-mobile-switcher {
-  margin-top: 22px;
+/* Desktop & Tablet right stage: Postcard + Multi-country circular previews */
+.hero-right-stage--rich {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
 }
 
-@media (min-width: 768px) {
-  .hero-mobile-switcher {
-    display: none;
+@media (min-width: 960px) {
+  .hero-right-stage--rich {
+    align-items: flex-end;
+    justify-content: center;
   }
 }
 
-.hero-preview-btn--mobile {
+.hero-postcard {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .hero-postcard {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 248px;
+    padding: 12px 12px 14px;
+    border-radius: 14px;
+    background-color: var(--bg-page);
+    color: var(--ink-navy);
+    box-shadow: 0 20px 44px rgba(8, 45, 85, 0.34);
+    transform: rotate(3deg);
+    transition: transform 350ms var(--ease-editorial);
+  }
+
+  .hero-postcard:hover {
+    transform: rotate(0deg) translateY(-2px);
+  }
+}
+
+.hero-postcard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hero-postcard__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.hero-postcard__stamp {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 5px 14px 5px 5px;
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
-  border-radius: var(--radius-pill);
-  background: rgba(8, 45, 85, 0.72);
-  color: var(--ink-white);
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.hero-preview-btn--mobile:focus-visible {
-  outline-color: var(--ink-white);
-}
-
-.hero-preview-btn__thumb {
-  width: 38px;
-  height: 38px;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
+  background-color: var(--bg-selected);
+  color: var(--ink-navy);
+}
+
+.hero-postcard__photo {
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background-color: var(--bg-sky);
+}
+
+.hero-postcard__photo img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+}
+
+.hero-postcard__place {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  line-height: 1.05;
+  color: var(--ink-navy);
+}
+
+.hero-postcard__coords {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--accent-primary);
+}
+
+.hero-circles-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-circle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px 4px 4px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(255, 255, 255, 0.52);
+  background-color: rgba(8, 45, 85, 0.55);
+  color: var(--ink-white);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-editorial), border-color 200ms var(--ease-editorial);
+}
+
+.hero-circle-chip.is-active {
+  background-color: var(--ink-white);
+  border-color: var(--ink-white);
+  color: var(--ink-navy);
+}
+
+.hero-circle-chip__ring {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
   border: 2px solid var(--ink-white);
   flex-shrink: 0;
 }
 
-/* Desktop right stage: SVG arc + plane + circular preview */
-.hero-right-stage {
+.hero-circle-chip.is-active .hero-circle-chip__ring {
+  border-color: var(--accent-primary);
+}
+
+.hero-circle-chip__ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Yonderfield 4-slot Destination Deck along Hero bottom */
+.hero-deck-wrap {
   display: none;
 }
 
-@media (min-width: 768px) {
-  .hero-right-stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-end;
-    gap: 12px;
-    padding-bottom: 6px;
+@media (min-width: 960px) {
+  .hero-deck-wrap {
+    display: block;
+    padding-top: 8px;
+  }
+}
+
+.hero-deck {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hero-deck-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background-color: rgba(8, 45, 85, 0.58);
+  color: var(--ink-white);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 220ms var(--ease-editorial),
+    border-color 220ms var(--ease-editorial),
+    transform 220ms var(--ease-editorial);
+}
+
+.hero-deck-card:hover {
+  background-color: rgba(8, 45, 85, 0.78);
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.hero-deck-card.is-active {
+  background-color: var(--ink-white);
+  border-color: var(--ink-white);
+  color: var(--ink-navy);
+  transform: translateY(-2px);
+}
+
+.hero-deck-card__thumb {
+  width: 64px;
+  height: 48px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.hero-deck-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-deck-card__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hero-deck-card__num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+.hero-deck-card.is-active .hero-deck-card__num {
+  color: var(--accent-primary);
+  opacity: 1;
+}
+
+.hero-deck-card__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-deck-card__sub {
+  font-size: 0.76rem;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-postcard,
+  .hero-deck-card {
+    transition: none;
+  }
+
+  .hero-postcard:hover,
+  .hero-deck-card.is-active {
+    transform: none;
   }
 }
 
@@ -1499,6 +1722,75 @@
   color: var(--ink-muted);
 }
 
+/* LK Miracle Suite Featured Hotel Spotlight */
+.hotel-spotlight {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 20px;
+  margin-bottom: clamp(44px, 5.5vw, 68px);
+  background-color: var(--bg-page);
+  border: 1.5px solid var(--border-fine);
+  border-radius: 22px;
+  box-shadow: var(--shadow-soft);
+}
+
+@media (min-width: 860px) {
+  .hotel-spotlight {
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 36px;
+    align-items: center;
+    padding: 24px;
+  }
+}
+
+.hotel-spotlight__media {
+  aspect-ratio: 720 / 540;
+}
+
+.hotel-spotlight__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-selected);
+  color: var(--ink-navy);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.hotel-spotlight__title {
+  font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+  margin-bottom: 10px;
+}
+
+.hotel-spotlight__summary {
+  max-width: 54ch;
+  color: var(--ink-body);
+  margin-bottom: 16px;
+}
+
+.hotel-spotlight__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.hotel-tag {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-sky);
+  border: 1px solid var(--border-fine);
+  color: var(--ink-navy);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
 .about-steps-wrap {
   position: relative;
   padding-top: 12px;
@@ -1757,6 +2049,318 @@
   font-weight: 600;
   color: var(--ink-navy);
   font-size: 1.05rem;
+}
+
+/* ==========================================================================
+   Yonderfield-Inspired Clothesline Polaroid Sightseeing Gallery
+   ========================================================================== */
+.polaroid-showcase {
+  margin-top: clamp(56px, 6.5vw, 92px);
+  padding-top: clamp(44px, 5vw, 68px);
+  border-top: 1px solid var(--border-fine);
+}
+
+.polaroid-showcase__header {
+  text-align: center;
+  max-width: 680px;
+  margin-inline: auto;
+  margin-bottom: 32px;
+}
+
+.polaroid-showcase__title {
+  font-size: clamp(2.1rem, 3.4vw, 3.1rem);
+  line-height: 1.02;
+  margin-bottom: 10px;
+}
+
+.polaroid-showcase__lead {
+  color: var(--ink-muted);
+}
+
+.clothesline-viewport {
+  position: relative;
+  overflow: hidden;
+  padding-block: 26px 22px;
+  margin-bottom: 34px;
+  background-color: var(--bg-sky);
+  border-radius: 22px;
+  border: 1px solid var(--border-fine);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+.clothesline-wire {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26px;
+  height: 2px;
+  background-color: var(--ink-navy);
+  opacity: 0.35;
+}
+
+@keyframes polaroidScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.clothesline-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  width: max-content;
+  padding-inline: 18px;
+  animation: polaroidScroll 48s linear infinite;
+}
+
+.clothesline-viewport:hover .clothesline-track,
+.clothesline-viewport:focus-within .clothesline-track {
+  animation-play-state: paused;
+}
+
+.polaroid-hang {
+  position: relative;
+  flex-shrink: 0;
+  width: 210px;
+  padding: 10px 10px 14px;
+  border: 1px solid var(--border-fine);
+  border-radius: 6px;
+  background-color: var(--bg-page);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 250ms var(--ease-editorial);
+}
+
+.polaroid-hang--tilt-left {
+  transform: rotate(-2.5deg);
+}
+
+.polaroid-hang--tilt-right {
+  transform: rotate(2.2deg);
+}
+
+.polaroid-hang:hover,
+.polaroid-hang:focus-visible {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+.polaroid-clip {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 24px;
+  border-radius: 4px;
+  background-color: var(--accent-primary);
+  border: 2px solid var(--ink-navy);
+}
+
+.polaroid-hang__img {
+  display: block;
+  border-radius: 3px;
+  overflow: hidden;
+  aspect-ratio: 6 / 5;
+  margin-bottom: 10px;
+}
+
+.polaroid-hang__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.polaroid-hang__caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.polaroid-hang__city {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.polaroid-hang__name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-navy);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clothesline-viewport {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .clothesline-track {
+    animation: none;
+  }
+
+  .polaroid-hang {
+    transition: none;
+  }
+}
+
+.sight-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.sight-filter-group {
+  flex-wrap: wrap;
+  border-radius: 18px;
+}
+
+.sight-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 560px) {
+  .sight-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .sight-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1200px) {
+  .sight-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.sight-polaroid {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 16px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-fine);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+  transition: transform 280ms var(--ease-editorial), border-color 220ms var(--ease-editorial);
+}
+
+.sight-polaroid--tilt-a {
+  transform: rotate(-1deg);
+}
+
+.sight-polaroid--tilt-b {
+  transform: rotate(0.8deg);
+}
+
+.sight-polaroid--tilt-c {
+  transform: rotate(-0.6deg);
+}
+
+.sight-polaroid:hover,
+.sight-polaroid:focus-within {
+  transform: rotate(0deg) translateY(-3px);
+  border-color: var(--accent-primary);
+}
+
+.sight-polaroid__img-wrap {
+  aspect-ratio: 6 / 5;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--bg-sky);
+  margin-bottom: 12px;
+}
+
+.sight-polaroid__img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms var(--ease-editorial);
+}
+
+.sight-polaroid:hover .sight-polaroid__img-wrap img,
+.sight-polaroid:focus-within .sight-polaroid__img-wrap img {
+  transform: scale(1.035);
+}
+
+.sight-polaroid__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+}
+
+.sight-polaroid__region {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.sight-polaroid__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ink-navy);
+  line-height: 1.35;
+}
+
+.sight-polaroid__cta {
+  margin-top: auto;
+  padding: 6px 12px;
+  min-height: 44px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border-fine);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-sky);
+  color: var(--ink-navy);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-editorial), border-color 200ms var(--ease-editorial);
+}
+
+.sight-polaroid__cta:hover {
+  background-color: var(--bg-selected);
+  border-color: var(--accent-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sight-polaroid,
+  .sight-polaroid__img-wrap img {
+    transform: none;
+    transition: none;
+  }
+
+  .sight-polaroid:hover,
+  .sight-polaroid:focus-within,
+  .sight-polaroid:hover .sight-polaroid__img-wrap img {
+    transform: none;
+  }
 }
 
 /* ==========================================================================

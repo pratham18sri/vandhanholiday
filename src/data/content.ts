@@ -16,13 +16,17 @@ export type DestinationValue =
   | 'Goa Coast & Heritage'
   | 'Elsewhere in India';
 
+export type HeroSceneId = 'krabi' | 'hoian' | 'pattaya' | 'gujarat';
+
 export interface HeroScene {
-  id: 'krabi' | 'hoian';
+  id: HeroSceneId;
+  indexLabel: string;
   place: string;
   country: string;
-  switchLabel: string;
+  subtitle: string;
+  coords: string;
   alt: string;
-  previewAlt: string;
+  plannerValue: DestinationValue;
 }
 
 export interface DestinationItem {
@@ -44,6 +48,18 @@ export interface IconicEscapeItem {
   highlights: string;
   category: DestinationCategory;
   alt: string;
+}
+
+export type SightseeingRegion = 'all' | 'pattaya' | 'bangkok' | 'phuket' | 'krabi' | 'vietnam';
+
+export interface SightseeingItem {
+  id: string;
+  title: string;
+  region: Exclude<SightseeingRegion, 'all'>;
+  regionLabel: string;
+  photoKey: string;
+  plannerValue: DestinationValue;
+  note?: string;
 }
 
 export interface ClientReviewItem {
@@ -86,29 +102,55 @@ export const HERO_CONTENT = {
   headlineLine1: 'Island days in Thailand.',
   headlineLine2: 'Lantern nights in Vietnam.',
   supportingCopy:
-    'We specialise in Thailand and Vietnam. Tell us when you’d like to go and who’s coming along.',
+    'We specialise in Thailand and Vietnam with contracted hotel rates, own transport, flight tickets and custom tours.',
   primaryAction: 'Plan my trip',
   secondaryAction: 'Explore destinations',
 } as const;
 
-export const HERO_SCENES: Record<'krabi' | 'hoian', HeroScene> = {
+export const HERO_SCENES: Record<HeroSceneId, HeroScene> = {
   krabi: {
     id: 'krabi',
+    indexLabel: '01',
     place: 'Krabi',
     country: 'Thailand',
-    switchLabel: 'View Hội An, Vietnam',
+    subtitle: 'Limestone cliffs & island days',
+    coords: '8.0863° N · 98.9063° E',
     alt: 'Turquoise bay and limestone cliffs in Krabi, Thailand with a traditional wooden long-tail boat in bright morning light',
-    previewAlt: 'Krabi coastline with limestone headlands and turquoise water',
+    plannerValue: 'Thailand',
   },
   hoian: {
     id: 'hoian',
+    indexLabel: '02',
     place: 'Hội An',
     country: 'Vietnam',
-    switchLabel: 'View Krabi, Thailand',
+    subtitle: 'Lantern river & old town',
+    coords: '15.8801° N · 108.3380° E',
     alt: 'Hội An river at blue hour with warm lantern reflections and historic riverside shopfronts',
-    previewAlt: 'Hội An river glowing with evening lanterns',
+    plannerValue: 'Vietnam',
+  },
+  pattaya: {
+    id: 'pattaya',
+    indexLabel: '03',
+    place: 'Pattaya & Bangkok',
+    country: 'Thailand',
+    subtitle: 'Coral Island, shows & skywalks',
+    coords: '12.9236° N · 100.8825° E',
+    alt: 'Pattaya coastline bay with speedboats and tropical palm promenade',
+    plannerValue: 'Thailand',
+  },
+  gujarat: {
+    id: 'gujarat',
+    indexLabel: '04',
+    place: 'White Rann',
+    country: 'Gujarat',
+    subtitle: 'Kutch salt desert & heritage',
+    coords: '23.8315° N · 69.5286° E',
+    alt: 'Panoramic white salt desert landscape of the Rann of Kutch in Gujarat',
+    plannerValue: 'Gujarat',
   },
 };
+
+export const HERO_SCENE_ORDER: HeroSceneId[] = ['krabi', 'hoian', 'pattaya', 'gujarat'];
 
 export const DESTINATION_GROUPS: {
   label: string;
@@ -139,7 +181,7 @@ export const DESTINATIONS: DestinationItem[] = [
     category: 'international',
     speciality: true,
     caption:
-      'Start with Bangkok’s night markets, then slow down on the beaches of Krabi or Phuket.',
+      'Start with Bangkok’s night markets and Pattaya’s islands, then slow down on the beaches of Krabi or Phuket.',
     actionLabel: 'Plan Thailand',
     alt: 'Wat Arun temple spires rising beside the Chao Phraya river in Bangkok, Thailand',
     layout: 'speciality',
@@ -150,7 +192,7 @@ export const DESTINATIONS: DestinationItem[] = [
     category: 'international',
     speciality: true,
     caption:
-      'Pair coffee in Hanoi’s Old Quarter with a day among the limestone islands of Hạ Long Bay.',
+      'Pair coffee in Hanoi’s Old Quarter and Đà Nẵng’s Golden Bridge with a day among the limestone islands of Hạ Long Bay.',
     actionLabel: 'Plan Vietnam',
     alt: 'Wooden boat cruising between emerald limestone islands in Hạ Long Bay, Vietnam',
     layout: 'speciality',
@@ -254,22 +296,273 @@ export const ICONIC_ESCAPES: IconicEscapeItem[] = [
   },
 ];
 
+export const SIGHTSEEING_REGIONS: { id: SightseeingRegion; label: string }[] = [
+  { id: 'all', label: 'All Sightseeings' },
+  { id: 'pattaya', label: 'Pattaya (11)' },
+  { id: 'bangkok', label: 'Bangkok (7)' },
+  { id: 'phuket', label: 'Phuket (4)' },
+  { id: 'krabi', label: 'Krabi (3)' },
+  { id: 'vietnam', label: 'Vietnam (4)' },
+];
+
+export const SIGHTSEEING_GALLERY: SightseeingItem[] = [
+  // PATTAYA (11)
+  {
+    id: 'pat-alcazar',
+    title: 'Alcazar Show',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'pattaya',
+    plannerValue: 'Thailand',
+    note: 'Evening cabaret show',
+  },
+  {
+    id: 'pat-coral',
+    title: 'Coral Island',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'kohlarn',
+    plannerValue: 'Thailand',
+    note: 'Koh Larn speedboat & beach',
+  },
+  {
+    id: 'pat-city-gems',
+    title: 'Pattaya City Tour + Gems Gallery',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'pattaya',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'pat-tiger-gems',
+    title: 'Pattaya City Tour + Tiger Park + Gems Gallery (Only Transfer)',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'nongnooch',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'pat-floating',
+    title: 'Pattaya City Tour + Floating Market (With Boating)',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'floating',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'pat-nongnooch-full',
+    title: 'Nong Nooch Village + SS Bus + Lunch + 2 Shows',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'nongnooch',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'pat-nongnooch-sic',
+    title: 'Nong Nooch Village (SIC)',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'nongnooch',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'pat-sanctuary',
+    title: 'The Sanctuary of Truth Museum',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'sanctuary',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'pat-frost',
+    title: 'Frost Magical Ice of Siam',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'sanctuary',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'pat-minisiam',
+    title: 'Mini Siam',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'floating',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'pat-spacecube',
+    title: 'Space and Time Cube Pattaya',
+    region: 'pattaya',
+    regionLabel: 'Pattaya',
+    photoKey: 'pattaya',
+    plannerValue: 'Thailand',
+  },
+  // BANGKOK (7)
+  {
+    id: 'bkk-safari',
+    title: 'Safari World and Marine Park',
+    region: 'bangkok',
+    regionLabel: 'Bangkok',
+    photoKey: 'watarun',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'bkk-city',
+    title: 'Bangkok City Tour (Golden Buddha + Marble Buddha)',
+    region: 'bangkok',
+    regionLabel: 'Bangkok',
+    photoKey: 'marble',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'bkk-madame',
+    title: 'Madame Tussauds and Ocean Sea Life',
+    region: 'bangkok',
+    regionLabel: 'Bangkok',
+    photoKey: 'mahanakhon',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'bkk-cruise',
+    title: 'Chao Phraya Princess Dinner River Cruise',
+    region: 'bangkok',
+    regionLabel: 'Bangkok',
+    photoKey: 'chaophraya',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'bkk-spacecube',
+    title: 'Space and Time Cube Bangkok',
+    region: 'bangkok',
+    regionLabel: 'Bangkok',
+    photoKey: 'mahanakhon',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'bkk-jurassic',
+    title: 'Jurassic World',
+    region: 'bangkok',
+    regionLabel: 'Bangkok',
+    photoKey: 'watarun',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'bkk-mahanakhon',
+    title: 'Mahanakhon Sky Walk',
+    region: 'bangkok',
+    regionLabel: 'Bangkok',
+    photoKey: 'mahanakhon',
+    plannerValue: 'Thailand',
+  },
+  // PHUKET (4)
+  {
+    id: 'hkt-phiphi',
+    title: 'Phi Phi Island',
+    region: 'phuket',
+    regionLabel: 'Phuket',
+    photoKey: 'krabi',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'hkt-fantasea',
+    title: 'FantaSea Show',
+    region: 'phuket',
+    regionLabel: 'Phuket',
+    photoKey: 'jamesbond',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'hkt-carnival',
+    title: 'Magic Carnival Show',
+    region: 'phuket',
+    regionLabel: 'Phuket',
+    photoKey: 'krabi',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'hkt-jamesbond',
+    title: 'James Bond Island',
+    region: 'phuket',
+    regionLabel: 'Phuket',
+    photoKey: 'jamesbond',
+    plannerValue: 'Thailand',
+  },
+  // KRABI (3)
+  {
+    id: 'kbv-4island',
+    title: '4 Island',
+    region: 'krabi',
+    regionLabel: 'Krabi',
+    photoKey: 'krabi',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'kbv-7island',
+    title: '7 Island',
+    region: 'krabi',
+    regionLabel: 'Krabi',
+    photoKey: 'kohlarn',
+    plannerValue: 'Thailand',
+  },
+  {
+    id: 'kbv-emerald',
+    title: 'Jungle Tour + Emerald Pool',
+    region: 'krabi',
+    regionLabel: 'Krabi',
+    photoKey: 'emerald',
+    plannerValue: 'Thailand',
+  },
+  // VIETNAM (4)
+  {
+    id: 'vn-goldenbridge',
+    title: 'Golden Bridge, Bà Nà Hills (Đà Nẵng)',
+    region: 'vietnam',
+    regionLabel: 'Vietnam',
+    photoKey: 'goldenbridge',
+    plannerValue: 'Vietnam',
+  },
+  {
+    id: 'vn-halong',
+    title: 'Hạ Long Bay Limestone Cruise',
+    region: 'vietnam',
+    regionLabel: 'Vietnam',
+    photoKey: 'halong',
+    plannerValue: 'Vietnam',
+  },
+  {
+    id: 'vn-hoian',
+    title: 'Hội An Ancient Town & Lantern River',
+    region: 'vietnam',
+    regionLabel: 'Vietnam',
+    photoKey: 'hoian',
+    plannerValue: 'Vietnam',
+  },
+  {
+    id: 'vn-hanoi',
+    title: 'Hanoi Old Quarter & Train Street',
+    region: 'vietnam',
+    regionLabel: 'Vietnam',
+    photoKey: 'trainstreet',
+    plannerValue: 'Vietnam',
+  },
+];
+
 export const CLIENT_REVIEWS: ClientReviewItem[] = [
   {
     id: 'rev-1',
     name: 'Rohan & Meera Patel',
     origin: 'Ahmedabad',
-    trip: 'Krabi & Bangkok, Thailand',
+    trip: 'Pattaya (LK Miracle Suite) & Bangkok',
     quote:
-      'Vandan Holidays planned our Krabi and Bangkok holiday from Ahmedabad down to every boat transfer. Having their local Thailand line gave our family real peace of mind.',
+      'Vandan Holidays arranged our LK Miracle Suite stay in Pattaya along with Coral Island, Sanctuary of Truth and Chao Phraya Dinner Cruise. Having their own transport and Thailand support made everything effortless.',
   },
   {
     id: 'rev-2',
     name: 'Karan Shah',
     origin: 'Surat',
-    trip: 'Hội An & Hạ Long Bay, Vietnam',
+    trip: 'Hội An, Đà Nẵng & Hạ Long Bay',
     quote:
-      'Our Vietnam itinerary balanced Hanoi, Hạ Long Bay and evening lantern walks in Hội An without rushing. Everything matched what we discussed on the phone.',
+      'Our customised Vietnam tour covered Golden Bridge, Hạ Long Bay and evening lantern boats in Hội An without rushing. Flight tickets and sightseeing rates were handled cleanly from start to finish.',
   },
   {
     id: 'rev-3',
@@ -277,42 +570,50 @@ export const CLIENT_REVIEWS: ClientReviewItem[] = [
     origin: 'Ahmedabad',
     trip: 'Kashmir Valley & Kutch',
     quote:
-      'We booked both our White Rann winter trip and a summer Kashmir Valley family holiday with Vandan. Clear guidance, honest suggestions and quick WhatsApp replies.',
+      'We booked both our White Rann winter trip and a summer Kashmir Valley family holiday with Vandan. Clear guidance, contracted hotel rates and quick WhatsApp replies.',
   },
 ];
 
 export const ABOUT_CONTENT = {
   heading: 'Meet Vandan Holidays',
-  body: 'We’re a travel team based in Ahmedabad, India. Thailand and Vietnam are our specialities. We also plan holidays in Dubai, Singapore, Malaysia and across India, including Gujarat.',
+  body: 'We’re a travel team based in Ahmedabad, India. Thailand and Vietnam are our specialities. From flight tickets and contracted hotel rates to our own local transportation and customised tours, we handle every detail personally.',
   mainImageAlt: 'Sunlit Southeast Asian market street framed by textured awnings',
   detailImageAlt: 'Close-up of warm glowing hand-crafted silk lanterns',
-  servicesHeading: 'How we plan with you',
+  servicesHeading: 'Why plan with Vandan Holidays',
   services: [
     {
-      id: 'specialities',
-      title: 'Thailand & Vietnam specialists',
+      id: 'hotels',
+      title: 'Contracted rates at all hotels',
       description:
-        'Custom beach, island, river and city itineraries crafted directly from Ahmedabad.',
+        'Direct contracted hotel tariffs across Thailand, Vietnam, Dubai, Singapore, Malaysia & India — including special year-round rates at LK Miracle Suite, Pattaya.',
     },
     {
-      id: 'regional-domestic',
-      title: 'Regional & Indian holidays',
+      id: 'transport',
+      title: 'Own transportation',
       description:
-        'Tailored trips to Dubai, Singapore and Malaysia, plus Gujarat, Himachal, Kashmir, Kerala, Rajasthan & Goa.',
+        'Dedicated local vehicles and reliable airport, hotel and sightseeing transfers without third-party handover delays.',
     },
     {
-      id: 'flexible-planning',
-      title: 'Flexible dates & exact dates',
+      id: 'sightseeings',
+      title: 'Best sightseeing rates',
       description:
-        'Pick an exact departure date or choose a travel month up to 18 months ahead.',
+        'Competitive direct rates across Pattaya, Bangkok, Phuket, Krabi and Vietnam shows, cruises and island tours.',
     },
     {
-      id: 'direct-support',
-      title: 'Direct sales & Thailand line',
+      id: 'flights-custom',
+      title: 'Flight tickets & customised tours',
       description:
-        'Speak directly with our Indian sales lines or WhatsApp, backed by a dedicated Thailand assistance line.',
+        'Complete domestic & international flight booking paired with 100% customised tours tailored to your dates and group.',
     },
   ] as AgencyService[],
+  featuredHotel: {
+    badge: 'Featured Pattaya Partner · Always Special Rates',
+    name: 'LK Miracle Suite, Pattaya',
+    summary:
+      'Looking for spacious suite comfort in Pattaya? Vandan Holidays holds year-round special contracted rates at LK Miracle Suite — pair it seamlessly with our own Pattaya transfers, Alcazar Show, Coral Island and Sanctuary of Truth sightseeings.',
+    ctaLabel: 'Enquire LK Miracle Suite rates',
+    imageAlt: 'Pattaya coastline and tropical bay near LK Miracle Suite',
+  },
   stepsHeading: 'Plan your trip in 3 steps',
   steps: [
     {
@@ -328,7 +629,7 @@ export const ABOUT_CONTENT = {
     {
       number: '03',
       title: 'Talk through your trip',
-      detail: 'Send your prepared enquiry on WhatsApp or call our Ahmedabad team.',
+      detail: 'Send your prepared enquiry on WhatsApp, email or call our Ahmedabad team.',
     },
   ] as PlanningStep[],
 };
@@ -346,9 +647,9 @@ export const GALLERY_CONTENT = {
 export const FAQS: FaqItem[] = [
   {
     id: 'specialities',
-    question: 'Which destinations do you specialise in?',
+    question: 'Which destinations and services do you offer?',
     answer:
-      'Thailand and Vietnam are our specialities. We also plan holidays in Dubai, Singapore, Malaysia, and across India.',
+      'Thailand and Vietnam are our specialities, alongside Dubai, Singapore, Malaysia, Gujarat and across India. We provide customised tours, flight tickets, contracted hotel rates (including always-special rates at LK Miracle Suite, Pattaya), own transportation and best sightseeing rates.',
   },
   {
     id: 'gujarat-india',
@@ -366,7 +667,7 @@ export const FAQS: FaqItem[] = [
     id: 'enquiry-vs-booking',
     question: 'Does preparing an enquiry confirm a booking?',
     answer:
-      'No. It creates a trip summary for you to send on WhatsApp or discuss by phone. Speak to sales to check your itinerary, price and availability before booking.',
+      'No. It creates a trip summary for you to send on WhatsApp, email (sales@vandanholidays.com) or discuss by phone. Speak to sales to check your itinerary, price and availability before booking.',
   },
   {
     id: 'which-number',

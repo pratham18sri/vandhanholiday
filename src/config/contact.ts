@@ -28,12 +28,15 @@ export const CONTACT_CONFIG = {
     numberDigits: '917096680506',
     display: '+91 70966 80506',
   },
+  instagram: {
+    handle: '@vandan_holidays',
+    url: 'https://www.instagram.com/vandan_holidays?hvrq=N2JueHZ5MW8wMHly',
+  },
   thailandEmergency: {
     label: 'Thailand · Emergency only',
     display: '+66 80 483 0046',
     href: 'tel:+66804830046',
     note: 'For Vandan Holidays travellers who need urgent assistance in Thailand.',
   },
-  // Set to the confirmed sales email address once verified; omitted from UI when null.
-  verifiedSalesEmail: null as string | null,
+  verifiedSalesEmail: 'sales@vandanholidays.com' as string | null,
 } as const;
