@@ -1,0 +1,41 @@
+:root {
+  /* Core Palette */
+  --bg-page: #ffffff;
+  --bg-sky: #f0f9ff;
+  --bg-selected: #cdeeff;
+
+  --ink-navy: #082d55;
+  --ink-body: #254a67;
+  --ink-muted: #46647d;
+  --ink-white: #ffffff;
+  --ink-hero-tint: #cdeeff;
+
+  --accent-primary: #0968b4;
+  --accent-primary-hover: #095491;
+  --border-fine: #d4e8f5;
+
+  /* Typography */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Layout & Spacing — 10px max side gutters across desktop and mobile */
+  --container-max: 100%;
+  --gutter: 10px;
+  --grid-gap: 20px;
+  --section-space: clamp(56px, 6.2vw, 96px);
+  --header-height: 84px;
+
+  /* Radii & Shadows */
+  --radius-hero: clamp(18px, 1.8vw, 26px);
+  --radius-photo: 18px;
+  --radius-panel: 20px;
+  --radius-pill: 999px;
+
+  --shadow-planner:
+    0 24px 56px -14px rgba(8, 45, 85, 0.16),
+    0 8px 20px -6px rgba(8, 45, 85, 0.08);
+  --shadow-soft: 0 12px 30px -10px rgba(8, 45, 85, 0.12);
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
