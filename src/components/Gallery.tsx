@@ -82,24 +82,46 @@ const SIGHTSEEING_REGION_ORDER: SightseeingRegion[] = [
 function pickBalancedSightseeings(items: typeof SIGHTSEEING_GALLERY, limit: number) {
   const picked: typeof SIGHTSEEING_GALLERY = [];
   const usedIds = new Set<string>();
-  let round = 0;
+  const usedPhotoKeys = new Set<string>();
+  const regionCursors: Record<string, number> = {};
 
   while (picked.length < limit) {
     let addedInRound = false;
     for (const region of SIGHTSEEING_REGION_ORDER) {
       const regionItems = items.filter((item) => item.region === region);
-      if (round < regionItems.length) {
-        const candidate = regionItems[round];
-        if (!usedIds.has(candidate.id)) {
-          picked.push(candidate);
-          usedIds.add(candidate.id);
-          addedInRound = true;
-          if (picked.length >= limit) break;
+      let cursor = regionCursors[region] ?? 0;
+      let candidate = null;
+
+      while (cursor < regionItems.length) {
+        const nextItem = regionItems[cursor];
+        cursor += 1;
+        if (!usedIds.has(nextItem.id) && !usedPhotoKeys.has(nextItem.photoKey)) {
+          candidate = nextItem;
+          break;
         }
+      }
+      regionCursors[region] = cursor;
+
+      if (candidate) {
+        picked.push(candidate);
+        usedIds.add(candidate.id);
+        usedPhotoKeys.add(candidate.photoKey);
+        addedInRound = true;
+        if (picked.length >= limit) break;
       }
     }
     if (!addedInRound) break;
-    round += 1;
+  }
+
+  // Fallback fill if fewer than `limit` distinct photos exist
+  if (picked.length < limit) {
+    for (const item of items) {
+      if (!usedIds.has(item.id)) {
+        picked.push(item);
+        usedIds.add(item.id);
+        if (picked.length >= limit) break;
+      }
+    }
   }
 
   return picked;
