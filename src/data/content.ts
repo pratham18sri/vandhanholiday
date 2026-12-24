@@ -667,7 +667,7 @@ export const FAQS: FaqItem[] = [
     id: 'enquiry-vs-booking',
     question: 'Does preparing an enquiry confirm a booking?',
     answer:
-      'No. It creates a trip summary for you to send on WhatsApp, email (sales@vandanholidays.com) or discuss by phone. Speak to sales to check your itinerary, price and availability before booking.',
+      'No. It creates a trip summary for you to send on WhatsApp, email (sales@vandanholidays.in) or discuss by phone. Speak to sales to check your itinerary, price and availability before booking.',
   },
   {
     id: 'which-number',

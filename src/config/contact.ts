@@ -38,5 +38,5 @@ export const CONTACT_CONFIG = {
     href: 'tel:+66804830046',
     note: 'For Vandan Holidays travellers who need urgent assistance in Thailand.',
   },
-  verifiedSalesEmail: 'sales@vandanholidays.com' as string | null,
+  verifiedSalesEmail: 'sales@vandanholidays.in' as string | null,
 } as const;
