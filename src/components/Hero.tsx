@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Compass } from 'lucide-react';
 import {
   HERO_CONTENT,
@@ -28,6 +28,8 @@ export function Hero({ onPlanClick }: HeroProps) {
   const [activeSceneId, setActiveSceneId] = useState<HeroSceneId>('krabi');
   const [preloadOthers, setPreloadOthers] = useState(false);
   const [routeAnimated, setRouteAnimated] = useState(false);
+  const heroFrameRef = useRef<HTMLDivElement>(null);
+  const manualLockScrollYRef = useRef<number | null>(null);
 
   // Load secondary scenes after first paint so the opening Krabi image renders immediately.
   useEffect(() => {
@@ -39,15 +41,65 @@ export function Hero({ onPlanClick }: HeroProps) {
     };
   }, []);
 
+  // Auto-change hero destination scene smoothly as the visitor scrolls down.
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) return;
+
+    let rafId = 0;
+
+    const syncSceneToScroll = () => {
+      rafId = 0;
+      const y = window.scrollY;
+
+      if (manualLockScrollYRef.current !== null) {
+        if (Math.abs(y - manualLockScrollYRef.current) < 40) {
+          return;
+        }
+        manualLockScrollYRef.current = null;
+      }
+
+      const heroHeight = heroFrameRef.current?.offsetHeight ?? 620;
+      const step = Math.max(55, Math.min(95, Math.round(heroHeight * 0.14)));
+      const sceneIndex = Math.min(
+        HERO_SCENE_ORDER.length - 1,
+        Math.max(0, Math.floor(y / step))
+      );
+      const nextSceneId = HERO_SCENE_ORDER[sceneIndex];
+
+      setActiveSceneId((prev) => (prev === nextSceneId ? prev : nextSceneId));
+    };
+
+    const handleScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(syncSceneToScroll);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
+
+  const handleManualSceneSelect = (sceneId: HeroSceneId) => {
+    manualLockScrollYRef.current = window.scrollY;
+    setActiveSceneId(sceneId);
+  };
+
   const currentScene = HERO_SCENES[activeSceneId];
 
   return (
     <section id="home" className="hero-section">
       <div className="hero-outer">
-        <div className="hero-frame">
+        <div ref={heroFrameRef} className="hero-frame">
           <div className="hero-media" aria-hidden="true">
             {HERO_SCENE_ORDER.map((sceneId) => {
-              if (sceneId !== 'krabi' && !preloadOthers) return null;
+              if (sceneId !== 'krabi' && sceneId !== activeSceneId && !preloadOthers) {
+                return null;
+              }
               const scene = HERO_SCENES[sceneId];
               const assets = SCENE_ASSETS[sceneId];
               const isActive = activeSceneId === sceneId;
@@ -145,27 +197,29 @@ export function Hero({ onPlanClick }: HeroProps) {
 
                 {/* Postcard card inspired by Yonderfield */}
                 <div className="hero-postcard" aria-live="polite">
-                  <div className="hero-postcard__top">
-                    <span className="hero-postcard__label">
-                      POSTCARD FROM · NO. {currentScene.indexLabel}
-                    </span>
-                    <span className="hero-postcard__stamp" aria-hidden="true">
-                      <Compass size={14} strokeWidth={2} />
-                    </span>
+                  <div key={activeSceneId} className="hero-postcard__body">
+                    <div className="hero-postcard__top">
+                      <span className="hero-postcard__label">
+                        POSTCARD FROM · NO. {currentScene.indexLabel}
+                      </span>
+                      <span className="hero-postcard__stamp" aria-hidden="true">
+                        <Compass size={14} strokeWidth={2} />
+                      </span>
+                    </div>
+                    <div className="hero-postcard__photo">
+                      <img
+                        src={SCENE_ASSETS[activeSceneId].sm}
+                        alt=""
+                        width={320}
+                        height={190}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="hero-postcard__place">
+                      {currentScene.place}, {currentScene.country}
+                    </p>
+                    <p className="hero-postcard__coords">{currentScene.coords}</p>
                   </div>
-                  <div className="hero-postcard__photo">
-                    <img
-                      src={SCENE_ASSETS[activeSceneId].sm}
-                      alt=""
-                      width={320}
-                      height={190}
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <p className="hero-postcard__place">
-                    {currentScene.place}, {currentScene.country}
-                  </p>
-                  <p className="hero-postcard__coords">{currentScene.coords}</p>
                 </div>
 
                 {/* Multi-destination circular preview strip (requested in client screenshot) */}
@@ -181,7 +235,7 @@ export function Hero({ onPlanClick }: HeroProps) {
                       <button
                         key={sceneId}
                         type="button"
-                        onClick={() => setActiveSceneId(sceneId)}
+                        onClick={() => handleManualSceneSelect(sceneId)}
                         className={`hero-circle-chip${isActive ? ' is-active' : ''}`}
                         aria-pressed={isActive}
                         aria-label={`View ${scene.place}, ${scene.country}`}
@@ -214,7 +268,7 @@ export function Hero({ onPlanClick }: HeroProps) {
                     <button
                       key={sceneId}
                       type="button"
-                      onClick={() => setActiveSceneId(sceneId)}
+                      onClick={() => handleManualSceneSelect(sceneId)}
                       className={`hero-deck-card${isActive ? ' is-active' : ''}`}
                       aria-pressed={isActive}
                     >

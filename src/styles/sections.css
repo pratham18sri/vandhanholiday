@@ -573,9 +573,7 @@
 
 @media (min-width: 960px) {
   .hero-postcard {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: block;
     width: 248px;
     padding: 12px 12px 14px;
     border-radius: 14px;
@@ -588,6 +586,30 @@
 
   .hero-postcard:hover {
     transform: rotate(0deg) translateY(-2px);
+  }
+}
+
+.hero-postcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: postcardSwap 380ms var(--ease-editorial) both;
+}
+
+@keyframes postcardSwap {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-postcard__body {
+    animation: none;
   }
 }
 
