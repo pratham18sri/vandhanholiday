@@ -2371,6 +2371,36 @@
   border-color: var(--accent-primary);
 }
 
+.sight-more-wrap {
+  margin-top: 26px;
+  display: flex;
+  justify-content: center;
+}
+
+.sight-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 24px;
+  border: 1.5px solid var(--accent-primary);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-page);
+  color: var(--ink-navy);
+  font-size: 0.94rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: background-color 200ms var(--ease-editorial), color 200ms var(--ease-editorial), transform 200ms var(--ease-editorial);
+}
+
+.sight-more-btn:hover {
+  background-color: var(--accent-primary);
+  color: var(--ink-white);
+  transform: translateY(-1px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sight-polaroid,
   .sight-polaroid__img-wrap img {

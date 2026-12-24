@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Plus } from 'lucide-react';
 import {
   GALLERY_CONTENT,
   SIGHTSEEING_GALLERY,
@@ -68,11 +68,49 @@ interface GalleryProps {
   onSelectSightseeing: (dest: DestinationValue, attractionTitle: string) => void;
 }
 
+const INITIAL_LIMIT_ALL = 8;
+const INITIAL_LIMIT_CITY = 4;
+
+const SIGHTSEEING_REGION_ORDER: SightseeingRegion[] = [
+  'pattaya',
+  'bangkok',
+  'phuket',
+  'krabi',
+  'vietnam',
+];
+
+function pickBalancedSightseeings(items: typeof SIGHTSEEING_GALLERY, limit: number) {
+  const picked: typeof SIGHTSEEING_GALLERY = [];
+  const usedIds = new Set<string>();
+  let round = 0;
+
+  while (picked.length < limit) {
+    let addedInRound = false;
+    for (const region of SIGHTSEEING_REGION_ORDER) {
+      const regionItems = items.filter((item) => item.region === region);
+      if (round < regionItems.length) {
+        const candidate = regionItems[round];
+        if (!usedIds.has(candidate.id)) {
+          picked.push(candidate);
+          usedIds.add(candidate.id);
+          addedInRound = true;
+          if (picked.length >= limit) break;
+        }
+      }
+    }
+    if (!addedInRound) break;
+    round += 1;
+  }
+
+  return picked;
+}
+
 export function Gallery({ onPlanGujarat, onSelectSightseeing }: GalleryProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const [isStaticLayout, setIsStaticLayout] = useState(false);
   const [activeRegion, setActiveRegion] = useState<SightseeingRegion>('all');
+  const [showAllSightseeings, setShowAllSightseeings] = useState(false);
 
   useEffect(() => {
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -131,9 +169,19 @@ export function Gallery({ onPlanGujarat, onSelectSightseeing }: GalleryProps) {
   const sideShift = isStaticLayout ? 0 : progress * 44;
   const sideOpacity = isStaticLayout ? 1 : Math.max(0.18, 1 - progress * 0.82);
 
-  const visibleSightseeings = SIGHTSEEING_GALLERY.filter((item) =>
+  const filteredSightseeings = SIGHTSEEING_GALLERY.filter((item) =>
     activeRegion === 'all' ? true : item.region === activeRegion
   );
+  const previewLimit =
+    activeRegion === 'all' ? INITIAL_LIMIT_ALL : INITIAL_LIMIT_CITY;
+  const hasMoreSightseeings = filteredSightseeings.length > previewLimit;
+  const visibleSightseeings =
+    showAllSightseeings || !hasMoreSightseeings
+      ? filteredSightseeings
+      : activeRegion === 'all'
+      ? pickBalancedSightseeings(filteredSightseeings, previewLimit)
+      : filteredSightseeings.slice(0, previewLimit);
+  const remainingCount = filteredSightseeings.length - visibleSightseeings.length;
 
   return (
     <section
@@ -286,7 +334,10 @@ export function Gallery({ onPlanGujarat, onSelectSightseeing }: GalleryProps) {
                     type="button"
                     className={`filter-btn${isSelected ? ' is-selected' : ''}`}
                     aria-pressed={isSelected}
-                    onClick={() => setActiveRegion(reg.id)}
+                    onClick={() => {
+                      setActiveRegion(reg.id);
+                      setShowAllSightseeings(false);
+                    }}
                   >
                     {reg.label}
                   </button>
@@ -294,11 +345,13 @@ export function Gallery({ onPlanGujarat, onSelectSightseeing }: GalleryProps) {
               })}
             </div>
             <p className="destinations-count" aria-live="polite">
-              Showing {visibleSightseeings.length} experiences
+              {visibleSightseeings.length < filteredSightseeings.length
+                ? `Showing ${visibleSightseeings.length} of ${filteredSightseeings.length} experiences`
+                : `Showing all ${filteredSightseeings.length} experiences`}
             </p>
           </div>
 
-          <div className="sight-grid">
+          <div id="sightseeing-cards-grid" className="sight-grid">
             {visibleSightseeings.map((item, idx) => (
               <article
                 key={item.id}
@@ -334,6 +387,30 @@ export function Gallery({ onPlanGujarat, onSelectSightseeing }: GalleryProps) {
               </article>
             ))}
           </div>
+
+          {hasMoreSightseeings && (
+            <div className="sight-more-wrap">
+              <button
+                type="button"
+                className="sight-more-btn"
+                aria-expanded={showAllSightseeings}
+                aria-controls="sightseeing-cards-grid"
+                onClick={() => setShowAllSightseeings((prev) => !prev)}
+              >
+                {showAllSightseeings ? (
+                  <>
+                    <span>Show fewer sightseeings</span>
+                    <ChevronUp size={17} strokeWidth={2.2} aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    <span>Show more ({remainingCount} more sightseeings)</span>
+                    <ChevronDown size={17} strokeWidth={2.2} aria-hidden="true" />
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>
