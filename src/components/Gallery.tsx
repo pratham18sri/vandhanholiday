@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Check, ChevronDown, ChevronUp, Plus, X } from 'lucide-react';
 import {
   SIGHTSEEING_GALLERY,
@@ -83,6 +85,36 @@ export function Gallery({
 }: GalleryProps) {
   const [showCatalogue, setShowCatalogue] = useState(false);
   const [activeRegion, setActiveRegion] = useState<SightseeingRegion>('all');
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    if (!showCatalogue) {
+      return () => window.cancelAnimationFrame(id);
+    }
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      return () => window.cancelAnimationFrame(id);
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.from('#full-sightseeing-catalogue .sight-card', {
+        y: 18,
+        opacity: 0,
+        duration: 0.42,
+        stagger: 0.04,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(id);
+      ctx.revert();
+    };
+  }, [showCatalogue, activeRegion]);
 
   const featuredTrio = SIGHTSEEING_GALLERY.filter(
     (item) => typeof item.featuredOrder === 'number'

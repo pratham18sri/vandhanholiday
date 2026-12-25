@@ -78,26 +78,10 @@
   color: var(--accent-primary);
 }
 
-/* Yonderfield-inspired scroll stage entrance */
+/* Section staging (animated cleanly via GSAP ScrollTrigger) */
 .scroll-stage {
-  opacity: 0;
-  transform: translateY(22px) scale(0.99);
-  transition:
-    opacity 620ms var(--ease-editorial),
-    transform 620ms var(--ease-editorial);
-}
-
-.scroll-stage.is-inview {
   opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-stage {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+  transform: none;
 }
 
 /* ==========================================================================
@@ -1746,22 +1730,8 @@
 }
 
 .dest-reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 520ms var(--ease-editorial), transform 520ms var(--ease-editorial);
-}
-
-.dest-reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dest-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+  transform: none;
 }
 
 .dest-editorial__media {
@@ -3013,6 +2983,62 @@
   font-size: 0.95rem;
   line-height: 1.55;
   margin-bottom: 6px;
+}
+
+.guest-feedbacks-grid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 768px) {
+  .guest-feedbacks-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.feedback-cta-bar {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 18px;
+}
+
+.feedback-saved-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-selected);
+  color: var(--ink-navy);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.feedback-form {
+  margin: 22px auto 0;
+  max-width: 760px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background-color: var(--bg-sky);
+  border: 1px solid var(--border-fine);
+  box-shadow: var(--shadow-soft);
+}
+
+.feedback-form__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 14px;
+}
+
+@media (min-width: 600px) {
+  .feedback-form__grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

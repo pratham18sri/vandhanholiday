@@ -19,6 +19,7 @@ import {
   type TourTypeLabel,
 } from './data/content';
 import { buildEnquirySummary, type PlannerState } from './utils/planner';
+import { useGsapAnimations } from './hooks/useGsapAnimations';
 
 const SECTION_IDS = ['destinations', 'services', 'gallery', 'about', 'reviews', 'faqs', 'contact'];
 
@@ -26,6 +27,8 @@ export function App() {
   const [activeSection, setActiveSection] = useState<string>('');
   const [destinationFilter, setDestinationFilter] = useState<DestinationFilter>('all');
   const [selectedSightseeingIds, setSelectedSightseeingIds] = useState<string[]>([]);
+
+  useGsapAnimations(destinationFilter);
 
   const [plannerState, setPlannerState] = useState<PlannerState>({
     destination: 'Help me choose',
@@ -89,31 +92,6 @@ export function App() {
       observer.disconnect();
       window.removeEventListener('scroll', handleTopCheck);
     };
-  }, []);
-
-  // Scroll-driven section entrance transitions
-  useEffect(() => {
-    const stages = Array.from(document.querySelectorAll('.scroll-stage'));
-    if (stages.length === 0) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      stages.forEach((el) => el.classList.add('is-inview'));
-      return;
-    }
-
-    const stageObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-inview');
-            stageObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -6% 0px', threshold: 0.04 }
-    );
-
-    stages.forEach((el) => stageObserver.observe(el));
-    return () => stageObserver.disconnect();
   }, []);
 
   const updatePlannerState = (patch: Partial<PlannerState>, forceSyncSummary = false) => {

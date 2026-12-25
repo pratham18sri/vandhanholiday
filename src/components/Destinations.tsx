@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { ArrowRight, BedDouble } from 'lucide-react';
 import {
   DESTINATIONS,
@@ -59,32 +58,6 @@ export function Destinations({
   onSelectDestination,
   onEnquireHotel,
 }: DestinationsProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = sectionRef.current;
-    if (!root) return;
-    const cards = Array.from(root.querySelectorAll('.dest-reveal'));
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      cards.forEach((el) => el.classList.add('is-visible'));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.06 }
-    );
-
-    cards.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [filter]);
 
   const showInternational = filter === 'all' || filter === 'international';
   const showDomestic = filter === 'all' || filter === 'domestic';
@@ -106,7 +79,6 @@ export function Destinations({
   return (
     <section
       id="destinations"
-      ref={sectionRef}
       className="destinations-section"
       aria-labelledby="destinations-heading"
     >
