@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ChevronUp, Compass, Plus, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronUp, Plus, X } from 'lucide-react';
 import {
   SIGHTSEEING_GALLERY,
   SIGHTSEEING_REGIONS,
@@ -91,6 +91,12 @@ export function Gallery({
   const catalogueItems = SIGHTSEEING_GALLERY.filter((item) =>
     activeRegion === 'all' ? true : item.region === activeRegion
   );
+  const photoCatalogueItems = catalogueItems.filter(
+    (item) => item.mediaMode !== 'pending-text'
+  );
+  const textOnlyOptions = catalogueItems.filter(
+    (item) => item.mediaMode === 'pending-text'
+  );
 
   const selectedItems = selectedSightseeingIds
     .map((id) => SIGHTSEEING_GALLERY.find((s) => s.id === id))
@@ -125,7 +131,7 @@ export function Gallery({
                 width={720}
                 height={700}
                 style={{ objectPosition: '50% 4%' }}
-                loading="lazy"
+                loading="eager"
               />
             </div>
             <div className="sight-card__dual-frame">
@@ -134,7 +140,7 @@ export function Gallery({
                 alt={item.secondPhotoAlt ?? item.displayTitle}
                 width={720}
                 height={700}
-                loading="lazy"
+                loading="eager"
               />
             </div>
           </div>
@@ -148,20 +154,10 @@ export function Gallery({
               style={
                 item.objectPosition ? { objectPosition: item.objectPosition } : undefined
               }
-              loading="lazy"
+              loading="eager"
             />
           </div>
-        ) : (
-          <div className="sight-card__text-led" aria-label={`${item.displayTitle} · ${item.regionLabel}`}>
-            <span className="sight-card__text-led-icon" aria-hidden="true">
-              <Compass size={20} strokeWidth={1.9} />
-            </span>
-            <span className="sight-card__text-led-city">{item.regionLabel}</span>
-            <p className="sight-card__text-led-note">
-              {item.note ?? 'Details included in customised itinerary quote'}
-            </p>
-          </div>
-        )}
+        ) : null}
 
         <div className="sight-card__body">
           <div className="sight-card__meta-row">
@@ -320,8 +316,42 @@ export function Gallery({
               </p>
             </div>
             <div className="sight-grid">
-              {catalogueItems.map((item) => renderCard(item, false))}
+              {photoCatalogueItems.map((item) => renderCard(item, false))}
             </div>
+
+            {textOnlyOptions.length > 0 && (
+              <div className="sight-addons-panel" aria-label="Additional tours and transfers on enquiry">
+                <p className="sight-addons-panel__heading">
+                  More city tours &amp; transfers on enquiry
+                </p>
+                <div className="sight-addons-list">
+                  {textOnlyOptions.map((item) => {
+                    const isSelected = selectedSightseeingIds.includes(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        id={`sight-${item.id}`}
+                        type="button"
+                        className={`sight-addon-pill${isSelected ? ' is-added' : ''}`}
+                        aria-pressed={isSelected}
+                        onClick={() => onToggleSightseeing(item)}
+                      >
+                        {isSelected ? (
+                          <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                        ) : (
+                          <Plus size={14} strokeWidth={2.4} aria-hidden="true" />
+                        )}
+                        <span className="sight-addon-pill__city">{item.regionLabel}</span>
+                        <span>{item.displayTitle}</span>
+                        {item.badgeText === 'Transfers only' && (
+                          <span className="sight-addon-pill__tag">Transfers only</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

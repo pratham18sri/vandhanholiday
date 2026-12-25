@@ -2719,6 +2719,72 @@
   transform: translateY(-1px);
 }
 
+.sight-addons-panel {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background-color: var(--bg-sky);
+  border: 1px solid var(--border-fine);
+}
+
+.sight-addons-panel__heading {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-navy);
+  margin-bottom: 12px;
+}
+
+.sight-addons-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sight-addon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-fine);
+  background-color: var(--bg-page);
+  color: var(--ink-navy);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-editorial), border-color 200ms var(--ease-editorial), color 200ms var(--ease-editorial);
+}
+
+.sight-addon-pill:hover {
+  background-color: var(--bg-selected);
+  border-color: var(--accent-primary);
+}
+
+.sight-addon-pill.is-added {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--ink-white);
+}
+
+.sight-addon-pill__city {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.sight-addon-pill__tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-selected);
+  color: var(--ink-navy);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sight-card,
   .sight-card__img-wrap img,
