@@ -2,28 +2,39 @@ import { useEffect, useRef, useState } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { TripPlanner } from './components/TripPlanner';
-import { HighlightsStrip } from './components/HighlightsStrip';
 import { Destinations } from './components/Destinations';
-import { About } from './components/About';
+import { TravelStyles } from './components/TravelStyles';
 import { Gallery } from './components/Gallery';
-import { JourneyCollage } from './components/JourneyCollage';
+import { About } from './components/About';
 import { ClientReviews } from './components/ClientReviews';
 import { Faqs } from './components/Faqs';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import type { DestinationValue } from './data/content';
+import {
+  SIGHTSEEING_GALLERY,
+  type DestinationCategory,
+  type DestinationFilter,
+  type DestinationValue,
+  type SightseeingItem,
+  type TourTypeLabel,
+} from './data/content';
 import { buildEnquirySummary, type PlannerState } from './utils/planner';
 
-const SECTION_IDS = ['destinations', 'about', 'gallery', 'reviews', 'faqs', 'contact'];
+const SECTION_IDS = ['destinations', 'services', 'gallery', 'about', 'reviews', 'faqs', 'contact'];
 
 export function App() {
   const [activeSection, setActiveSection] = useState<string>('');
+  const [destinationFilter, setDestinationFilter] = useState<DestinationFilter>('all');
+  const [selectedSightseeingIds, setSelectedSightseeingIds] = useState<string[]>([]);
+
   const [plannerState, setPlannerState] = useState<PlannerState>({
     destination: 'Help me choose',
     travelMonth: 'Flexible',
     travelDate: '',
     travellers: 2,
     travellerName: '',
+    tourType: 'Customised Tours',
+    selectedAttractions: [],
   });
   const [isEnquiryPrepared, setIsEnquiryPrepared] = useState(false);
   const [preparedText, setPreparedText] = useState(() =>
@@ -33,6 +44,8 @@ export function App() {
       travelDate: '',
       travellers: 2,
       travellerName: '',
+      tourType: 'Customised Tours',
+      selectedAttractions: [],
     })
   );
   const [hasManuallyEditedSummary, setHasManuallyEditedSummary] = useState(false);
@@ -78,7 +91,7 @@ export function App() {
     };
   }, []);
 
-  // Scroll-driven section entrance transitions (Yonderfield inspired)
+  // Scroll-driven section entrance transitions
   useEffect(() => {
     const stages = Array.from(document.querySelectorAll('.scroll-stage'));
     if (stages.length === 0) return;
@@ -103,10 +116,10 @@ export function App() {
     return () => stageObserver.disconnect();
   }, []);
 
-  const updatePlannerState = (patch: Partial<PlannerState>) => {
+  const updatePlannerState = (patch: Partial<PlannerState>, forceSyncSummary = false) => {
     setPlannerState((prev) => {
       const next = { ...prev, ...patch };
-      if (!hasManuallyEditedSummary) {
+      if (!hasManuallyEditedSummary || forceSyncSummary) {
         setPreparedText(buildEnquirySummary(next));
       }
       return next;
@@ -163,9 +176,38 @@ export function App() {
     );
   };
 
-  const handleSelectDestinationFromPage = (destination: DestinationValue) => {
-    updatePlannerState({ destination });
+  const handleSelectDestinationFromPage = (
+    destination: DestinationValue,
+    focusPlace?: string
+  ) => {
+    updatePlannerState(
+      {
+        destination,
+        focusPlace: focusPlace ?? undefined,
+      },
+      true
+    );
     scrollToPlannerAndFocus();
+  };
+
+  const handleSelectFooterDestination = (
+    destination: DestinationValue,
+    category: DestinationCategory,
+    anchorId: string
+  ) => {
+    setDestinationFilter(category);
+    updatePlannerState({ destination, focusPlace: undefined }, true);
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(() => {
+      const target = document.getElementById(anchorId) ?? document.getElementById('destinations');
+      if (target) {
+        target.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+          block: 'center',
+        });
+      }
+    }, 60);
   };
 
   const handlePrepareEnquiry = () => {
@@ -176,30 +218,63 @@ export function App() {
   };
 
   const handleEnquireHotel = (hotelNote: string) => {
-    const nextState: PlannerState = { ...plannerState, destination: 'Thailand' };
-    setPlannerState(nextState);
-    setPreparedText(
-      `${buildEnquirySummary(nextState)} Please include special contracted rates for ${hotelNote}.`
-    );
-    setHasManuallyEditedSummary(true);
+    setHasManuallyEditedSummary(false);
     setIsEnquiryPrepared(true);
+    updatePlannerState(
+      {
+        destination: 'Thailand',
+        focusPlace: undefined,
+        hotelStay: hotelNote,
+      },
+      true
+    );
     scrollToContactAndFocus();
   };
 
-  const handleSelectSightseeing = (
-    destination: DestinationValue,
-    attractionTitle: string
-  ) => {
-    const nextState: PlannerState = { ...plannerState, destination };
-    setPlannerState(nextState);
-    const base = buildEnquirySummary(nextState);
-    setPreparedText(
-      `${base} Please include sightseeing: ${attractionTitle}.`
-    );
-    setHasManuallyEditedSummary(true);
-    setIsEnquiryPrepared(true);
-    scrollToContactAndFocus();
+  const syncSelectedSightseeings = (nextIds: string[], latestDest?: DestinationValue) => {
+    setSelectedSightseeingIds(nextIds);
+    const attractionLabels = nextIds
+      .map((id) => SIGHTSEEING_GALLERY.find((s) => s.id === id))
+      .filter((s): s is SightseeingItem => Boolean(s))
+      .map((s) => (s.bookingLabel ? `${s.displayTitle} (${s.bookingLabel})` : s.displayTitle));
+
+    setHasManuallyEditedSummary(false);
+    setPlannerState((prev) => {
+      const nextDest =
+        prev.destination === 'Help me choose' && latestDest
+          ? latestDest
+          : prev.destination;
+      const next: PlannerState = {
+        ...prev,
+        destination: nextDest,
+        selectedAttractions: attractionLabels,
+      };
+      setPreparedText(buildEnquirySummary(next));
+      return next;
+    });
   };
+
+  const handleToggleSightseeing = (item: SightseeingItem) => {
+    const exists = selectedSightseeingIds.includes(item.id);
+    const nextIds = exists
+      ? selectedSightseeingIds.filter((id) => id !== item.id)
+      : [...selectedSightseeingIds, item.id];
+    syncSelectedSightseeings(nextIds, exists ? undefined : item.plannerValue);
+  };
+
+  const handleRemoveSightseeing = (id: string) => {
+    const nextIds = selectedSightseeingIds.filter((existing) => existing !== id);
+    syncSelectedSightseeings(nextIds);
+  };
+
+  const handleChangeTourType = (tourType: TourTypeLabel) => {
+    setHasManuallyEditedSummary(false);
+    updatePlannerState({ tourType }, true);
+  };
+
+  const selectedSightseeingsList = selectedSightseeingIds
+    .map((id) => SIGHTSEEING_GALLERY.find((s) => s.id === id))
+    .filter((s): s is SightseeingItem => Boolean(s));
 
   return (
     <>
@@ -217,7 +292,9 @@ export function App() {
 
         <TripPlanner
           plannerState={plannerState}
-          onChangeDestination={(destination) => updatePlannerState({ destination })}
+          onChangeDestination={(destination) =>
+            updatePlannerState({ destination, focusPlace: undefined })
+          }
           onChangeMonth={handleMonthChange}
           onChangeDate={handleDateChange}
           onChangeTravellers={(travellers) => updatePlannerState({ travellers })}
@@ -225,34 +302,55 @@ export function App() {
           destinationSelectRef={destinationSelectRef}
         />
 
-        <HighlightsStrip onSelectDestination={handleSelectDestinationFromPage} />
+        <Destinations
+          filter={destinationFilter}
+          onChangeFilter={setDestinationFilter}
+          onSelectDestination={handleSelectDestinationFromPage}
+          onEnquireHotel={handleEnquireHotel}
+        />
 
-        <Destinations onSelectDestination={handleSelectDestinationFromPage} />
+        <TravelStyles
+          selectedTourType={plannerState.tourType}
+          onSelectTourType={handleChangeTourType}
+          onPlanClick={scrollToPlannerAndFocus}
+        />
+
+        <Gallery
+          selectedSightseeingIds={selectedSightseeingIds}
+          onToggleSightseeing={handleToggleSightseeing}
+          onRemoveSightseeing={handleRemoveSightseeing}
+          onReviewEnquiry={() => {
+            setIsEnquiryPrepared(true);
+            scrollToContactAndFocus();
+          }}
+        />
 
         <About onEnquireHotel={handleEnquireHotel} />
 
-        <Gallery
-          onPlanGujarat={handleSelectDestinationFromPage}
-          onSelectSightseeing={handleSelectSightseeing}
-        />
-
-        <JourneyCollage onPlanClick={scrollToPlannerAndFocus} />
-
-        <ClientReviews />
+        <ClientReviews onSelectDestination={handleSelectDestinationFromPage} />
 
         <Faqs />
 
         <Contact
           plannerState={plannerState}
+          selectedSightseeings={selectedSightseeingsList}
           isEnquiryPrepared={isEnquiryPrepared}
           preparedText={preparedText}
-          onChangeDestination={(destination) => updatePlannerState({ destination })}
+          onChangeDestination={(destination) =>
+            updatePlannerState({ destination, focusPlace: undefined })
+          }
           onChangeMonth={handleMonthChange}
           onChangeDate={handleDateChange}
           onChangeTravellers={(travellers) => updatePlannerState({ travellers })}
+          onChangeTourType={handleChangeTourType}
           onChangeTravellerName={(travellerName) =>
             updatePlannerState({ travellerName })
           }
+          onRemoveSightseeing={handleRemoveSightseeing}
+          onClearHotelStay={() => {
+            setHasManuallyEditedSummary(false);
+            updatePlannerState({ hotelStay: undefined }, true);
+          }}
           onUpdatePreparedText={(text) => {
             setHasManuallyEditedSummary(true);
             setPreparedText(text);
@@ -262,7 +360,7 @@ export function App() {
         />
       </main>
 
-      <Footer onSelectDestination={handleSelectDestinationFromPage} />
+      <Footer onSelectFooterDestination={handleSelectFooterDestination} />
     </>
   );
 }

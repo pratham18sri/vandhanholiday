@@ -112,9 +112,7 @@ export function About({ onEnquireHotel }: AboutProps) {
             <button
               type="button"
               onClick={() =>
-                onEnquireHotel(
-                  'LK Miracle Suite (Pattaya) with contracted rates, transport & custom sightseeings'
-                )
+                onEnquireHotel('LK Miracle Suite, Pattaya (special contracted rates)')
               }
               className="btn-primary interactive-action"
             >

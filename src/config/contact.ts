@@ -7,6 +7,7 @@ export interface SalesPhone {
 
 export const CONTACT_CONFIG = {
   brandName: 'Vandan Holidays',
+  ownerLine: 'Owner · Mr. Sandeep Nathwani',
   tagline: 'Travel with Trust, Return with Memories.',
   officeLocation: 'Ahmedabad, India',
   salesPhones: [

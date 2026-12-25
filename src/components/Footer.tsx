@@ -1,26 +1,50 @@
 import { Instagram, Mail, MessageCircle } from 'lucide-react';
 import vandanLogo from '../assets/vandan-holidays.webp';
 import { CONTACT_CONFIG } from '../config/contact';
-import { NAV_ITEMS, type DestinationValue } from '../data/content';
+import {
+  DESTINATIONS,
+  ICONIC_ESCAPES,
+  NAV_ITEMS,
+  type DestinationCategory,
+  type DestinationValue,
+} from '../data/content';
 import { buildWhatsAppUrl } from '../utils/planner';
 
 interface FooterProps {
-  onSelectDestination: (dest: DestinationValue) => void;
+  onSelectFooterDestination: (
+    dest: DestinationValue,
+    category: DestinationCategory,
+    anchorId: string
+  ) => void;
 }
 
-const FOOTER_DESTINATIONS: DestinationValue[] = [
-  'Thailand',
-  'Vietnam',
-  'Gujarat',
-  'Himachal Pradesh',
-  'Kashmir Valley',
-  'Kerala Backwaters',
-  'Royal Rajasthan',
-  'Goa Coast & Heritage',
-];
-
-export function Footer({ onSelectDestination }: FooterProps) {
+export function Footer({ onSelectFooterDestination }: FooterProps) {
   const year = new Date().getFullYear();
+
+  const internationalLinks = DESTINATIONS.filter(
+    (d) => d.category === 'international'
+  ).map((d) => ({
+    label: d.name as DestinationValue,
+    anchorId: `dest-${d.id}`,
+    category: 'international' as const,
+  }));
+
+  const domesticLinks: {
+    label: DestinationValue;
+    anchorId: string;
+    category: DestinationCategory;
+  }[] = [
+    ...DESTINATIONS.filter((d) => d.category === 'domestic').map((d) => ({
+      label: d.name as DestinationValue,
+      anchorId: `dest-${d.id}`,
+      category: 'domestic' as const,
+    })),
+    ...ICONIC_ESCAPES.map((e) => ({
+      label: e.plannerValue,
+      anchorId: `dest-${e.id}`,
+      category: 'domestic' as const,
+    })),
+  ];
 
   return (
     <footer className="site-footer">
@@ -45,21 +69,54 @@ export function Footer({ onSelectDestination }: FooterProps) {
             </a>
             <p className="site-footer__tagline">{CONTACT_CONFIG.tagline}</p>
             <p className="site-footer__location">{CONTACT_CONFIG.officeLocation}</p>
+            <p className="site-footer__owner">{CONTACT_CONFIG.ownerLine}</p>
           </div>
 
-          <div className="site-footer__destinations">
-            <p className="site-footer__contact-label">Popular destinations</p>
-            <div className="footer-dest-pills">
-              {FOOTER_DESTINATIONS.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  className="footer-dest-pill"
-                  onClick={() => onSelectDestination(name)}
-                >
-                  {name}
-                </button>
-              ))}
+          <div className="site-footer__destinations-groups">
+            <div className="site-footer__dest-col">
+              <p className="site-footer__contact-label">International Holidays</p>
+              <ul className="footer-dest-list">
+                {internationalLinks.map((item) => (
+                  <li key={item.label}>
+                    <button
+                      type="button"
+                      className="footer-dest-pill"
+                      onClick={() =>
+                        onSelectFooterDestination(
+                          item.label,
+                          item.category,
+                          item.anchorId
+                        )
+                      }
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="site-footer__dest-col">
+              <p className="site-footer__contact-label">Domestic Holidays</p>
+              <ul className="footer-dest-list">
+                {domesticLinks.map((item) => (
+                  <li key={item.label}>
+                    <button
+                      type="button"
+                      className="footer-dest-pill"
+                      onClick={() =>
+                        onSelectFooterDestination(
+                          item.label,
+                          item.category,
+                          item.anchorId
+                        )
+                      }
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
@@ -78,6 +135,7 @@ export function Footer({ onSelectDestination }: FooterProps) {
 
           <div className="site-footer__contact">
             <p className="site-footer__contact-label">Sales &amp; enquiries</p>
+            <p className="site-footer__owner-contact">{CONTACT_CONFIG.ownerLine}</p>
             {CONTACT_CONFIG.salesPhones.map((phone) => (
               <a key={phone.id} href={phone.href} className="site-footer__phone">
                 {phone.display}

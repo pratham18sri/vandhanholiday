@@ -1,4 +1,4 @@
-import type { DestinationValue } from '../data/content';
+import type { DestinationValue, TourTypeLabel } from '../data/content';
 
 export interface PlannerState {
   destination: DestinationValue;
@@ -6,6 +6,10 @@ export interface PlannerState {
   travelDate: string;
   travellers: number;
   travellerName?: string;
+  tourType: TourTypeLabel;
+  selectedAttractions: string[];
+  hotelStay?: string;
+  focusPlace?: string;
 }
 
 const IST_MONTH_NAMES = [
@@ -94,6 +98,7 @@ export function formatIndianDateDisplay(isoDate: string): string | null {
 
 /**
  * Formats a natural, readable trip enquiry summary from the shared planner state.
+ * Deterministic and idempotent so changing preferences never duplicates clauses.
  */
 export function buildEnquirySummary(state: PlannerState): string {
   const count = Math.max(1, Math.floor(Number(state.travellers) || 1));
@@ -104,6 +109,8 @@ export function buildEnquirySummary(state: PlannerState): string {
     destinationPhrase = 'a holiday (I would appreciate your help choosing a destination)';
   } else if (state.destination === 'Elsewhere in India') {
     destinationPhrase = 'a holiday in India';
+  } else if (state.focusPlace) {
+    destinationPhrase = `a holiday in ${state.destination} (${state.focusPlace})`;
   } else {
     destinationPhrase = `a holiday in ${state.destination}`;
   }
@@ -123,7 +130,21 @@ export function buildEnquirySummary(state: PlannerState): string {
     ? `Hello Vandan Holidays, I’m ${cleanName} and I’d like`
     : 'Hello Vandan Holidays, I’d like';
 
-  return `${intro} to plan ${destinationPhrase} for ${travellerPhrase} ${timingPhrase}. Could you share an itinerary and quotation?`;
+  const parts: string[] = [
+    `${intro} to plan ${destinationPhrase} (${state.tourType}) for ${travellerPhrase} ${timingPhrase}.`,
+  ];
+
+  const uniqueAttractions = Array.from(new Set(state.selectedAttractions));
+  if (uniqueAttractions.length > 0) {
+    parts.push(`Sightseeing interests: ${uniqueAttractions.join('; ')}.`);
+  }
+
+  if (state.hotelStay) {
+    parts.push(`Stay interest: ${state.hotelStay}.`);
+  }
+
+  parts.push('Could you share an itinerary and quotation?');
+  return parts.join(' ');
 }
 
 /**

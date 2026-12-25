@@ -10,11 +10,16 @@ import {
   MessageCircle,
   Phone,
   ShieldAlert,
+  UserCheck,
+  X,
 } from 'lucide-react';
 import { CONTACT_CONFIG } from '../config/contact';
 import {
   DESTINATION_GROUPS,
+  TOUR_TYPES,
   type DestinationValue,
+  type SightseeingItem,
+  type TourTypeLabel,
 } from '../data/content';
 import {
   buildWhatsAppUrl,
@@ -26,13 +31,17 @@ import {
 
 interface ContactProps {
   plannerState: PlannerState;
+  selectedSightseeings: SightseeingItem[];
   isEnquiryPrepared: boolean;
   preparedText: string;
   onChangeDestination: (dest: DestinationValue) => void;
   onChangeMonth: (month: string) => void;
   onChangeDate: (isoDate: string, syncedMonth?: string) => void;
   onChangeTravellers: (count: number) => void;
+  onChangeTourType: (tourType: TourTypeLabel) => void;
   onChangeTravellerName: (name: string) => void;
+  onRemoveSightseeing: (id: string) => void;
+  onClearHotelStay: () => void;
   onUpdatePreparedText: (text: string) => void;
   onEditTrip: () => void;
   contactHeadingRef: React.RefObject<HTMLHeadingElement | null>;
@@ -40,13 +49,17 @@ interface ContactProps {
 
 export function Contact({
   plannerState,
+  selectedSightseeings,
   isEnquiryPrepared,
   preparedText,
   onChangeDestination,
   onChangeMonth,
   onChangeDate,
   onChangeTravellers,
+  onChangeTourType,
   onChangeTravellerName,
+  onRemoveSightseeing,
+  onClearHotelStay,
   onUpdatePreparedText,
   onEditTrip,
   contactHeadingRef,
@@ -115,15 +128,19 @@ export function Contact({
             Let’s plan <span className="heading-accent">your holiday</span>
           </h2>
           <p className="contact-lead">
-            Fill in your trip details below to send directly via WhatsApp, or call our Ahmedabad sales team to check itineraries and availability.
+            Fill in your trip details below to prepare a WhatsApp or email draft, or call our Ahmedabad sales team directly to check itineraries and availability.
           </p>
         </div>
 
         <div className="contact-grid">
           <div className="contact-details">
             <div className="contact-block">
-              <p className="contact-block__eyebrow">Office</p>
+              <p className="contact-block__eyebrow">{CONTACT_CONFIG.brandName}</p>
               <p className="contact-block__value">{CONTACT_CONFIG.officeLocation}</p>
+              <p className="contact-owner-line">
+                <UserCheck size={16} strokeWidth={2.1} aria-hidden="true" />
+                <span>{CONTACT_CONFIG.ownerLine}</span>
+              </p>
             </div>
 
             <div className="contact-block">
@@ -239,6 +256,24 @@ export function Contact({
                 </div>
 
                 <div className="summary-field">
+                  <label htmlFor="enquiry-tour-type" className="summary-field__label">
+                    Travel style
+                  </label>
+                  <select
+                    id="enquiry-tour-type"
+                    className="summary-field__input"
+                    value={plannerState.tourType}
+                    onChange={(e) => onChangeTourType(e.target.value as TourTypeLabel)}
+                  >
+                    {TOUR_TYPES.map((t) => (
+                      <option key={t.id} value={t.title}>
+                        {t.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="summary-field">
                   <label htmlFor="enquiry-destination" className="summary-field__label">
                     Destination
                   </label>
@@ -296,7 +331,7 @@ export function Contact({
                   />
                 </div>
 
-                <div className="summary-field summary-field--full">
+                <div className="summary-field">
                   <label htmlFor="enquiry-travellers" className="summary-field__label">
                     Travellers
                   </label>
@@ -318,9 +353,43 @@ export function Contact({
                 </div>
               </div>
 
+              {(selectedSightseeings.length > 0 || plannerState.hotelStay) && (
+                <div className="summary-selections">
+                  <p className="summary-field__label">Selected experiences &amp; stays</p>
+                  <div className="summary-selections__chips">
+                    {selectedSightseeings.map((item) => (
+                      <span key={item.id} className="selected-sight-chip">
+                        <span>{item.displayTitle}</span>
+                        <button
+                          type="button"
+                          className="selected-sight-chip__remove"
+                          aria-label={`Remove ${item.displayTitle}`}
+                          onClick={() => onRemoveSightseeing(item.id)}
+                        >
+                          <X size={13} strokeWidth={2.4} />
+                        </button>
+                      </span>
+                    ))}
+                    {plannerState.hotelStay && (
+                      <span className="selected-sight-chip selected-sight-chip--hotel">
+                        <span>{plannerState.hotelStay}</span>
+                        <button
+                          type="button"
+                          className="selected-sight-chip__remove"
+                          aria-label={`Remove ${plannerState.hotelStay}`}
+                          onClick={onClearHotelStay}
+                        >
+                          <X size={13} strokeWidth={2.4} />
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div className="summary-field">
                 <label htmlFor="prepared-summary-text" className="summary-field__label">
-                  Message
+                  Enquiry message
                 </label>
                 <textarea
                   ref={textareaRef}
@@ -333,7 +402,7 @@ export function Contact({
               </div>
 
               <p className="summary-card__hint">
-                Review your message above and click Send on WhatsApp, or copy it when calling our sales team.
+                Review your message above and send via WhatsApp or email, or copy it when calling our sales team.
               </p>
 
               <div className="summary-card__actions">
