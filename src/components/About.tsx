@@ -10,6 +10,7 @@ import {
 import { ABOUT_CONTENT } from '../data/content';
 import aboutMain from '../assets/photos/about-main.webp';
 import aboutDetail from '../assets/photos/about-detail.webp';
+import hotelLkMiracle from '../assets/photos/hotel-lk-miracle.webp';
 
 interface AboutProps {
   onEnquireHotel: (hotelNote: string) => void;
@@ -83,13 +84,13 @@ export function About({ onEnquireHotel }: AboutProps) {
 
         {/* LK Miracle Suite, Pattaya — Featured Contracted Hotel Spotlight */}
         <article className="hotel-spotlight interactive-card">
-          {ABOUT_CONTENT.featuredHotel.photoUrl ? (
+          {ABOUT_CONTENT.featuredHotel.photoUrl || hotelLkMiracle ? (
             <div className="media-frame hotel-spotlight__media">
               <img
-                src={ABOUT_CONTENT.featuredHotel.photoUrl}
+                src={ABOUT_CONTENT.featuredHotel.photoUrl ?? hotelLkMiracle}
                 alt={ABOUT_CONTENT.featuredHotel.imageAlt}
-                width={720}
-                height={540}
+                width={387}
+                height={516}
                 loading="lazy"
               />
             </div>

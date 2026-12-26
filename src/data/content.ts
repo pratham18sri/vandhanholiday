@@ -884,7 +884,7 @@ export const ABOUT_CONTENT = {
       'Looking for spacious suite comfort in Pattaya? Vandan Holidays holds year-round special contracted rates at LK Miracle Suite — available as a stay option within custom Thailand itineraries alongside our own transfers and Pattaya sightseeings.',
     ctaLabel: 'Enquire LK Miracle Suite rates',
     photoUrl: null as string | null,
-    imageAlt: 'Curved deep-blue tiled courtyard pool flanked by cream hotel buildings and loungers at LK Miracle Suite, Pattaya',
+    imageAlt: 'Courtyard view of LK Miracle Suite, Pattaya showing cream hotel wings overlooking the curved deep-blue swimming pool',
   },
   stepsHeading: 'Plan your trip in 3 steps',
   steps: [

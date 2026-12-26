@@ -2141,7 +2141,7 @@
 
 @media (min-width: 860px) {
   .hotel-spotlight {
-    grid-template-columns: 0.92fr 1.08fr;
+    grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
     gap: 36px;
     align-items: center;
     padding: 24px;
@@ -2149,7 +2149,10 @@
 }
 
 .hotel-spotlight__media {
-  aspect-ratio: 720 / 540;
+  width: 100%;
+  max-width: 390px;
+  margin-inline: auto;
+  aspect-ratio: 3 / 4;
 }
 
 .hotel-spotlight__media--pending {
