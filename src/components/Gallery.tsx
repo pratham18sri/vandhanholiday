@@ -150,9 +150,8 @@ export function Gallery({
       <article
         key={item.id}
         id={`sight-${item.id}`}
-        className={`sight-card interactive-card${isFeatured ? ' sight-card--featured' : ''}${
-          isSelected ? ' is-selected' : ''
-        }`}
+        className={`sight-card interactive-card${isFeatured ? ' sight-card--featured' : ''}${isSelected ? ' is-selected' : ''
+          }`}
       >
         {item.mediaMode === 'dual' && primarySrc && secondarySrc ? (
           <div className="sight-card__dual">
@@ -163,7 +162,7 @@ export function Gallery({
                 width={720}
                 height={700}
                 style={{ objectPosition: '50% 4%' }}
-                loading="eager"
+                loading="lazy"
               />
             </div>
             <div className="sight-card__dual-frame">
@@ -172,7 +171,7 @@ export function Gallery({
                 alt={item.secondPhotoAlt ?? item.displayTitle}
                 width={720}
                 height={700}
-                loading="eager"
+                loading="lazy"
               />
             </div>
           </div>
@@ -186,7 +185,7 @@ export function Gallery({
               style={
                 item.objectPosition ? { objectPosition: item.objectPosition } : undefined
               }
-              loading="eager"
+              loading="lazy"
             />
           </div>
         ) : null}

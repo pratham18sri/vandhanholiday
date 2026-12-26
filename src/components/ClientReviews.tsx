@@ -3,14 +3,14 @@ import { ArrowRight, Check, MessageSquarePlus, Star } from 'lucide-react';
 import { CONTACT_CONFIG } from '../config/contact';
 import { FEATURED_STORIES, type DestinationValue } from '../data/content';
 import { buildWhatsAppUrl } from '../utils/planner';
-import destSingapore from '../assets/photos/dest-singapore.webp';
+import reviewSingapore from '../assets/photos/review-singapore.webp';
 import heroKrabi from '../assets/photos/hero-krabi.webp';
-import heroHoian from '../assets/photos/hero-hoian.webp';
+import reviewVietnam from '../assets/photos/review-vietnam.webp';
 
 const STORY_PHOTOS: Record<'singapore' | 'thailand' | 'vietnam', string> = {
-  singapore: destSingapore,
+  singapore: reviewSingapore,
   thailand: heroKrabi,
-  vietnam: heroHoian,
+  vietnam: reviewVietnam,
 };
 
 interface GuestFeedbackEntry {

@@ -10,7 +10,6 @@ import {
   MessageCircle,
   Phone,
   ShieldAlert,
-  UserCheck,
   X,
 } from 'lucide-react';
 import { CONTACT_CONFIG } from '../config/contact';
@@ -137,10 +136,10 @@ export function Contact({
             <div className="contact-block">
               <p className="contact-block__eyebrow">{CONTACT_CONFIG.brandName}</p>
               <p className="contact-block__value">{CONTACT_CONFIG.officeLocation}</p>
-              <p className="contact-owner-line">
-                <UserCheck size={16} strokeWidth={2.1} aria-hidden="true" />
-                <span>{CONTACT_CONFIG.ownerLine}</span>
-              </p>
+              <div className="contact-owner">
+                <p className="contact-owner__name">{CONTACT_CONFIG.ownerName}</p>
+                <p className="contact-owner__role">{CONTACT_CONFIG.ownerRole}</p>
+              </div>
             </div>
 
             <div className="contact-block">

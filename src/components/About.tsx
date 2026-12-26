@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   BadgePercent,
+  BedDouble,
   Bus,
   Compass,
   Plane,
@@ -9,7 +10,6 @@ import {
 import { ABOUT_CONTENT } from '../data/content';
 import aboutMain from '../assets/photos/about-main.webp';
 import aboutDetail from '../assets/photos/about-detail.webp';
-import sightPattaya from '../assets/photos/sight-pattaya.webp';
 
 interface AboutProps {
   onEnquireHotel: (hotelNote: string) => void;
@@ -83,15 +83,32 @@ export function About({ onEnquireHotel }: AboutProps) {
 
         {/* LK Miracle Suite, Pattaya — Featured Contracted Hotel Spotlight */}
         <article className="hotel-spotlight interactive-card">
-          <div className="media-frame hotel-spotlight__media">
-            <img
-              src={sightPattaya}
-              alt={ABOUT_CONTENT.featuredHotel.imageAlt}
-              width={720}
-              height={600}
-              loading="lazy"
-            />
-          </div>
+          {ABOUT_CONTENT.featuredHotel.photoUrl ? (
+            <div className="media-frame hotel-spotlight__media">
+              <img
+                src={ABOUT_CONTENT.featuredHotel.photoUrl}
+                alt={ABOUT_CONTENT.featuredHotel.imageAlt}
+                width={720}
+                height={540}
+                loading="lazy"
+              />
+            </div>
+          ) : (
+            <div
+              className="hotel-spotlight__media hotel-spotlight__media--pending"
+              role="img"
+              aria-label="LK Miracle Suite courtyard pool preview awaiting high-resolution original property photograph"
+            >
+              <span className="hotel-spotlight__pending-icon" aria-hidden="true">
+                <BedDouble size={24} strokeWidth={1.9} />
+              </span>
+              <p className="hotel-spotlight__pending-place">Pattaya · Stay Option</p>
+              <p className="hotel-spotlight__pending-name">LK Miracle Suite</p>
+              <p className="hotel-spotlight__pending-note">
+                Curved deep-blue courtyard pool &amp; spacious suites — high-resolution property photo awaiting confirmation.
+              </p>
+            </div>
+          )}
           <div className="hotel-spotlight__content">
             <p className="hotel-spotlight__badge">
               <Sparkles size={14} strokeWidth={2.2} aria-hidden="true" />

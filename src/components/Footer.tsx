@@ -69,7 +69,6 @@ export function Footer({ onSelectFooterDestination }: FooterProps) {
             </a>
             <p className="site-footer__tagline">{CONTACT_CONFIG.tagline}</p>
             <p className="site-footer__location">{CONTACT_CONFIG.officeLocation}</p>
-            <p className="site-footer__owner">{CONTACT_CONFIG.ownerLine}</p>
           </div>
 
           <div className="site-footer__destinations-groups">
@@ -135,7 +134,6 @@ export function Footer({ onSelectFooterDestination }: FooterProps) {
 
           <div className="site-footer__contact">
             <p className="site-footer__contact-label">Sales &amp; enquiries</p>
-            <p className="site-footer__owner-contact">{CONTACT_CONFIG.ownerLine}</p>
             {CONTACT_CONFIG.salesPhones.map((phone) => (
               <a key={phone.id} href={phone.href} className="site-footer__phone">
                 {phone.display}

@@ -157,7 +157,8 @@ export const NAV_ITEMS = [
 ] as const;
 
 export const HERO_CONTENT = {
-  eyebrow: 'Vandan Holidays · Ahmedabad, India',
+  brandName: 'Vandan Holidays',
+  location: 'Ahmedabad, India',
   headlineLine1: 'Customised holidays,',
   headlineLine2: 'planned around you.',
   supportingCopy:
@@ -268,7 +269,7 @@ export const DESTINATIONS: DestinationItem[] = [
     caption:
       'Cross Dubai Creek by traditional abra and take in the waterfront skyline after sunset.',
     actionLabel: 'Plan Dubai',
-    alt: 'Traditional wooden abra boat crossing the waters of Dubai Creek',
+    alt: 'Burj Khalifa rising above the illuminated Downtown Dubai skyline reflected across the water at twilight',
     layout: 'secondary',
   },
   {
@@ -279,7 +280,7 @@ export const DESTINATIONS: DestinationItem[] = [
     caption:
       'Spend the morning among the Supertrees and the evening along Marina Bay and local hawker centres.',
     actionLabel: 'Plan Singapore',
-    alt: 'Supertree Grove towers framed by tropical foliage in Singapore',
+    alt: 'Illuminated Supertree Grove canopies and Marina Bay Sands glowing at blue hour in Gardens by the Bay, Singapore',
     layout: 'secondary',
   },
   {
@@ -796,11 +797,12 @@ export const FEATURED_STORIES: FeaturedStorySlot[] = [
     reviewerOrigin: 'Ahmedabad',
     rating: 5,
     photoKey: 'singapore',
-    photoAlt: 'Supertree Grove waterfront gardens in Singapore',
-    photoPermission: 'pending-client-group-photo',
+    photoAlt: 'Merlion statue spouting across Marina Bay toward Singapore’s illuminated financial skyline at twilight',
+    photoPermission: 'approved-local',
     wideGroupSlot: true,
     itinerarySummary:
       'Private or family Singapore holidays combining Gardens by the Bay, Marina Bay evening shows and Sentosa Island attractions around your preferred dates.',
+    pendingPhotoNote: 'Replaced duplicate Supertrees photo with verified Merlion & Marina Bay skyline scene; optional guest group photo can be slotted in when provided.',
     plannerValue: 'Singapore',
   },
   {
@@ -835,7 +837,7 @@ export const FEATURED_STORIES: FeaturedStorySlot[] = [
     reviewerOrigin: 'Surat',
     rating: 5,
     photoKey: 'vietnam',
-    photoAlt: 'Hội An riverside town illuminated by evening lanterns in Vietnam',
+    photoAlt: 'Sunlit yellow facades, hanging lanterns and wooden riverboats along Hội An Ancient Town, Vietnam',
     photoPermission: 'approved-local',
     itinerarySummary:
       'Multi-city Vietnam itineraries pairing Hanoi’s Old Quarter and Hạ Long Bay cruises with Bà Nà Hills Golden Bridge and lantern nights in Hội An.',
@@ -881,7 +883,8 @@ export const ABOUT_CONTENT = {
     summary:
       'Looking for spacious suite comfort in Pattaya? Vandan Holidays holds year-round special contracted rates at LK Miracle Suite — available as a stay option within custom Thailand itineraries alongside our own transfers and Pattaya sightseeings.',
     ctaLabel: 'Enquire LK Miracle Suite rates',
-    imageAlt: 'Pattaya coastline bay and waterfront towers near LK Miracle Suite, Pattaya',
+    photoUrl: null as string | null,
+    imageAlt: 'Curved deep-blue tiled courtyard pool flanked by cream hotel buildings and loungers at LK Miracle Suite, Pattaya',
   },
   stepsHeading: 'Plan your trip in 3 steps',
   steps: [

@@ -129,9 +129,12 @@ export function Hero({ onPlanClick }: HeroProps) {
           <div className="hero-inner hero-inner--yonder">
             <div className="hero-top-row">
               <div className="hero-copy">
-                <p className="hero-eyebrow reveal-line">
-                  {HERO_CONTENT.eyebrow}
-                </p>
+                <div className="hero-brand-lockup reveal-line">
+                  <p className="hero-brand-name display-heading">
+                    {HERO_CONTENT.brandName}
+                  </p>
+                  <p className="hero-brand-location">{HERO_CONTENT.location}</p>
+                </div>
 
                 <h1 className="display-heading hero-title">
                   <span className="hero-title__line reveal-line reveal-line--delay-1">

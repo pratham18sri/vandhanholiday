@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { IntroOverlay, shouldSkipIntroOnLoad } from './components/IntroOverlay';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { TripPlanner } from './components/TripPlanner';
@@ -24,11 +25,34 @@ import { useGsapAnimations } from './hooks/useGsapAnimations';
 const SECTION_IDS = ['destinations', 'services', 'gallery', 'about', 'reviews', 'faqs', 'contact'];
 
 export function App() {
+  const [showIntro, setShowIntro] = useState<boolean>(() => !shouldSkipIntroOnLoad());
   const [activeSection, setActiveSection] = useState<string>('');
   const [destinationFilter, setDestinationFilter] = useState<DestinationFilter>('all');
   const [selectedSightseeingIds, setSelectedSightseeingIds] = useState<string[]>([]);
 
   useGsapAnimations(destinationFilter);
+
+  const pageShellRef = useRef<HTMLDivElement>(null);
+  const skipLinkRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const el = pageShellRef.current;
+    if (!el) return;
+    if (showIntro) {
+      el.setAttribute('inert', '');
+    } else {
+      el.removeAttribute('inert');
+    }
+  }, [showIntro]);
+
+  const handleIntroFinish = useCallback((manualSkip: boolean) => {
+    setShowIntro(false);
+    if (manualSkip) {
+      window.requestAnimationFrame(() => {
+        skipLinkRef.current?.focus({ preventScroll: true });
+      });
+    }
+  }, []);
 
   const [plannerState, setPlannerState] = useState<PlannerState>({
     destination: 'Help me choose',
@@ -256,16 +280,19 @@ export function App() {
 
   return (
     <>
-      <a href="#main-content" className="skip-link">
-        Skip to content
-      </a>
+      {showIntro && <IntroOverlay onFinish={handleIntroFinish} />}
 
-      <Header
-        activeSection={activeSection}
-        onPlanClick={scrollToPlannerAndFocus}
-      />
+      <div ref={pageShellRef} className="page-shell">
+        <a ref={skipLinkRef} href="#main-content" className="skip-link">
+          Skip to content
+        </a>
 
-      <main id="main-content">
+        <Header
+          activeSection={activeSection}
+          onPlanClick={scrollToPlannerAndFocus}
+        />
+
+        <main id="main-content">
         <Hero onPlanClick={scrollToPlannerAndFocus} />
 
         <TripPlanner
@@ -339,6 +366,7 @@ export function App() {
       </main>
 
       <Footer onSelectFooterDestination={handleSelectFooterDestination} />
+      </div>
     </>
   );
 }
